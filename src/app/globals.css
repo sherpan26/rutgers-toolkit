@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+/*
+  Tailwind v4 is configured with CSS, not a tailwind.config.js.
+  The @theme block below registers our design tokens so they become
+  real utility classes, e.g. `bg-scarlet-600`, `text-scarlet-700`.
+*/
+@theme {
+  /* Rutgers-inspired scarlet scale (primary brand accent) */
+  --color-scarlet-50: #fff1f3;
+  --color-scarlet-100: #ffe0e6;
+  --color-scarlet-200: #ffc4cf;
+  --color-scarlet-300: #ff97aa;
+  --color-scarlet-400: #ff5675;
+  --color-scarlet-500: #f51f49;
+  --color-scarlet-600: #cc0033; /* Rutgers Scarlet */
+  --color-scarlet-700: #ab0030;
+  --color-scarlet-800: #8d0a2e;
+  --color-scarlet-900: #760c2c;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+:root {
+  --background: #f8fafc; /* slate-50 — soft neutral canvas */
+  --foreground: #0f172a; /* slate-900 */
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Scarlet text selection for a branded touch */
+::selection {
+  background: var(--color-scarlet-600);
+  color: #fff;
+}
+
+/* Subtle dotted hero backdrop used on the home page */
+.bg-dot-grid {
+  background-image: radial-gradient(
+    circle at center,
+    rgb(203 213 225 / 0.6) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
+}
