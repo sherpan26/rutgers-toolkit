@@ -1,7 +1,20 @@
 import Link from "next/link";
+import {
+  ArrowRight,
+  BadgeCheck,
+  Boxes,
+  CalendarCheck,
+  GraduationCap,
+  Landmark,
+  LayoutGrid,
+  Sparkles,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { SearchBar } from "@/components/SearchBar";
 import { ResourceCard } from "@/components/ResourceCard";
 import { CATEGORIES } from "@/lib/categories";
+import { cn } from "@/lib/utils";
 import {
   getAllResources,
   getCategoryCounts,
@@ -10,7 +23,9 @@ import {
 } from "@/data/resources";
 
 export default function HomePage() {
-  const total = getAllResources().length;
+  const all = getAllResources();
+  const total = all.length;
+  const verifiedCount = all.filter((r) => r.verified).length;
   const featured = getFeaturedResources();
   const recent = getRecentlyAdded(6);
   const counts = getCategoryCounts();
@@ -19,80 +34,137 @@ export default function HomePage() {
     <div>
       {/* ───────────────────────────── Hero ───────────────────────────── */}
       <section className="relative overflow-hidden border-b border-slate-200 bg-white">
-        <div className="bg-dot-grid absolute inset-0 opacity-70" aria-hidden />
-        <div className="absolute -top-24 left-1/2 h-72 w-[36rem] -translate-x-1/2 rounded-full bg-scarlet-100/50 blur-3xl" aria-hidden />
+        <div className="bg-dot-grid absolute inset-0" aria-hidden />
+        <div
+          className="absolute -top-32 left-1/2 h-80 w-[42rem] -translate-x-1/2 rounded-full bg-scarlet-100/40 blur-3xl"
+          aria-hidden
+        />
 
-        <div className="relative mx-auto max-w-3xl px-4 py-20 text-center sm:px-6 sm:py-28">
-          <span className="inline-flex items-center gap-2 rounded-full border border-scarlet-200 bg-scarlet-50 px-3 py-1 text-xs font-semibold text-scarlet-700">
-            🪶 {total} resources · 10 categories · built by students
+        <div className="relative mx-auto max-w-3xl px-4 pb-12 pt-16 text-center sm:px-6 sm:pb-16 sm:pt-20">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 shadow-sm">
+            <Sparkles className="h-3.5 w-3.5 text-scarlet-600" aria-hidden />
+            The unofficial Rutgers survival kit
           </span>
 
-          <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
-            Everything that makes{" "}
-            <span className="text-scarlet-600">Rutgers</span> easier,
-            <br className="hidden sm:block" /> in one place.
+          <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-[3.25rem] sm:leading-[1.08]">
+            Every tool that makes{" "}
+            <span className="text-scarlet-600">Rutgers</span> easier.
+            <span className="block">In one place.</span>
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-lg text-slate-600">
-            Search, filter, and discover the best Rutgers apps, websites,
-            guides, bots, and official links — vetted and organized for students.
+          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
+            Search and discover the apps, guides, bots, and official links
+            students actually use — organized, vetted, and free.
           </p>
 
           <div className="mx-auto mt-8 max-w-xl">
             <SearchBar />
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-slate-500">
-            <span>Popular:</span>
+          {/* Trust indicators */}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <HeroStat icon={Boxes} label={`${total} resources indexed`} />
+            <HeroStat icon={LayoutGrid} label={`${CATEGORIES.length} categories`} />
+            <HeroStat icon={BadgeCheck} label={`${verifiedCount} verified links`} />
+            <HeroStat icon={GraduationCap} label="Built for Rutgers students" />
+          </div>
+
+          {/* Quick searches */}
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-sm">
+            <span className="text-slate-400">Try:</span>
             {["bus", "canvas", "housing", "career fair"].map((term) => (
               <Link
                 key={term}
                 href={`/browse?q=${encodeURIComponent(term)}`}
-                className="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium text-slate-600 transition-colors hover:bg-slate-200"
+                className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 shadow-sm transition-colors hover:border-scarlet-200 hover:text-scarlet-700"
               >
                 {term}
               </Link>
             ))}
           </div>
         </div>
+
+        {/* Trust strip */}
+        <div className="relative border-t border-slate-100 bg-white/70 backdrop-blur-sm">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 py-8 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+            <TrustItem
+              icon={Landmark}
+              tone="bg-scarlet-50 text-scarlet-600"
+              title="Official sources"
+              caption="Core Rutgers portals, clearly labeled as official."
+            />
+            <TrustItem
+              icon={Users}
+              tone="bg-violet-50 text-violet-600"
+              title="Community-made"
+              caption="Student-built tools, reviewed before listing."
+            />
+            <TrustItem
+              icon={BadgeCheck}
+              tone="bg-emerald-50 text-emerald-600"
+              title="Verified links"
+              caption="Checked by hand before they go live."
+            />
+            <TrustItem
+              icon={CalendarCheck}
+              tone="bg-sky-50 text-sky-600"
+              title="Freshness dates"
+              caption="Every resource shows when it was last checked."
+            />
+          </div>
+        </div>
       </section>
 
       {/* ─────────────────────────── Categories ────────────────────────── */}
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <SectionHeading
+          eyebrow="Explore"
           title="Browse by category"
           subtitle="Jump straight to what you need."
         />
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {CATEGORIES.map((cat) => (
-            <Link
-              key={cat.name}
-              href={`/browse?category=${encodeURIComponent(cat.name)}`}
-              className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-4 transition-all hover:-translate-y-0.5 hover:border-scarlet-200 hover:shadow-md"
-            >
-              <span className="text-2xl" aria-hidden>
-                {cat.icon}
-              </span>
-              <span className="mt-2 text-sm font-semibold text-slate-900 group-hover:text-scarlet-700">
-                {cat.name}
-              </span>
-              <span className="mt-0.5 text-xs text-slate-400">
-                {counts[cat.name] ?? 0} resources
-              </span>
-            </Link>
-          ))}
+        <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {CATEGORIES.map((cat) => {
+            const Icon = cat.icon;
+            return (
+              <Link
+                key={cat.name}
+                href={`/browse?category=${encodeURIComponent(cat.name)}`}
+                title={cat.name}
+                className="group flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md hover:shadow-slate-200/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scarlet-500 focus-visible:ring-offset-2"
+              >
+                <div
+                  className={cn(
+                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105",
+                    cat.tile
+                  )}
+                  aria-hidden
+                >
+                  <Icon className="h-5 w-5" strokeWidth={1.75} />
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-slate-900 transition-colors group-hover:text-scarlet-700">
+                    {cat.name}
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-400">
+                    {counts[cat.name] ?? 0} resources
+                  </p>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
       {/* ──────────────────────────── Featured ─────────────────────────── */}
       <section className="border-y border-slate-200 bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
           <SectionHeading
-            title="⭐ Featured resources"
+            eyebrow="Curated"
+            title="Featured resources"
             subtitle="The essentials every Rutgers student should bookmark."
             href="/browse"
             linkLabel="Browse all"
           />
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((resource) => (
               <ResourceCard key={resource.id} resource={resource} />
             ))}
@@ -101,14 +173,15 @@ export default function HomePage() {
       </section>
 
       {/* ─────────────────────────── Recently added ────────────────────── */}
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <SectionHeading
-          title="🆕 Recently added"
-          subtitle="Fresh resources from students and staff."
+          eyebrow="Fresh"
+          title="Recently added"
+          subtitle="The latest tools submitted by students and staff."
           href="/browse"
           linkLabel="View all"
         />
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {recent.map((resource) => (
             <ResourceCard key={resource.id} resource={resource} />
           ))}
@@ -116,35 +189,103 @@ export default function HomePage() {
       </section>
 
       {/* ────────────────────────────── Submit CTA ─────────────────────── */}
-      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
-        <div className="relative overflow-hidden rounded-3xl bg-slate-900 px-6 py-12 text-center sm:px-12">
-          <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-scarlet-600/30 blur-3xl" aria-hidden />
-          <h2 className="relative text-2xl font-bold text-white sm:text-3xl">
-            Know a resource we&apos;re missing?
-          </h2>
-          <p className="relative mx-auto mt-2 max-w-lg text-slate-300">
-            Help fellow Knights out. Submit an app, site, guide, or bot and we&apos;ll
-            review it for the toolkit.
-          </p>
-          <Link
-            href="/submit"
-            className="relative mt-6 inline-flex items-center gap-2 rounded-xl bg-scarlet-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-scarlet-700"
-          >
-            Submit a resource →
-          </Link>
+      <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+        <div className="relative overflow-hidden rounded-3xl bg-slate-950">
+          <div
+            className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-scarlet-600/25 blur-3xl"
+            aria-hidden
+          />
+          <div
+            className="absolute -bottom-32 -left-16 h-72 w-72 rounded-full bg-slate-700/30 blur-3xl"
+            aria-hidden
+          />
+          <div className="relative flex flex-col items-start gap-8 px-8 py-12 sm:px-12 sm:py-14 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-xl">
+              <p className="text-xs font-semibold uppercase tracking-widest text-scarlet-400">
+                Contribute
+              </p>
+              <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                Know a tool we&apos;re missing?
+              </h2>
+              <p className="mt-3 leading-relaxed text-slate-400">
+                Help the next Knight out. Submit an app, site, guide, or bot —
+                we review every submission before it goes live.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/submit"
+                className="inline-flex items-center gap-2 rounded-xl bg-scarlet-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-scarlet-600/25 transition-colors hover:bg-scarlet-500"
+              >
+                Submit a resource
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+              <Link
+                href="/browse"
+                className="inline-flex items-center rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+              >
+                Browse the toolkit
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
     </div>
   );
 }
 
-/** Small shared section header with an optional "see all" link. */
+/** Tiny icon + label stat used under the hero search bar. */
+function HeroStat({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
+  return (
+    <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+      <Icon className="h-3.5 w-3.5 text-slate-400" aria-hidden />
+      {label}
+    </span>
+  );
+}
+
+/** One cell of the trust strip below the hero. */
+function TrustItem({
+  icon: Icon,
+  tone,
+  title,
+  caption,
+}: {
+  icon: LucideIcon;
+  tone: string;
+  title: string;
+  caption: string;
+}) {
+  return (
+    <div className="flex items-start gap-3">
+      <div
+        className={cn(
+          "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
+          tone
+        )}
+        aria-hidden
+      >
+        <Icon className="h-4.5 w-4.5" strokeWidth={1.75} />
+      </div>
+      <div>
+        <p className="text-sm font-semibold text-slate-900">{title}</p>
+        <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+          {caption}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** Shared section header: eyebrow + title + subtitle + optional link. */
 function SectionHeading({
+  eyebrow,
   title,
   subtitle,
   href,
   linkLabel,
 }: {
+  eyebrow?: string;
   title: string;
   subtitle?: string;
   href?: string;
@@ -153,17 +294,26 @@ function SectionHeading({
   return (
     <div className="flex items-end justify-between gap-4">
       <div>
-        <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+        {eyebrow && (
+          <p className="text-xs font-semibold uppercase tracking-widest text-scarlet-600">
+            {eyebrow}
+          </p>
+        )}
+        <h2 className="mt-1.5 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
           {title}
         </h2>
-        {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
+        {subtitle && <p className="mt-1.5 text-sm text-slate-500">{subtitle}</p>}
       </div>
       {href && linkLabel && (
         <Link
           href={href}
-          className="shrink-0 text-sm font-semibold text-scarlet-600 hover:text-scarlet-700"
+          className="group inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-slate-600 transition-colors hover:text-scarlet-600"
         >
-          {linkLabel} →
+          {linkLabel}
+          <ArrowRight
+            className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+            aria-hidden
+          />
         </Link>
       )}
     </div>

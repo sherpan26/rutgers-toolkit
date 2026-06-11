@@ -44,12 +44,20 @@ html {
   color: #fff;
 }
 
-/* Subtle dotted hero backdrop used on the home page */
+/*
+  Subtle dotted hero backdrop. The radial mask fades the dots out toward the
+  edges so the texture reads as depth, not wallpaper.
+*/
 .bg-dot-grid {
   background-image: radial-gradient(
     circle at center,
-    rgb(203 213 225 / 0.6) 1px,
+    rgb(203 213 225 / 0.55) 1px,
     transparent 1px
   );
-  background-size: 22px 22px;
+  background-size: 24px 24px;
+  mask-image: radial-gradient(
+    ellipse 90% 70% at 50% 35%,
+    black 25%,
+    transparent 75%
+  );
 }

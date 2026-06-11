@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { ChevronDown, Search, X } from "lucide-react";
 import { ResourceCard } from "@/components/ResourceCard";
 import { EmptyState } from "@/components/EmptyState";
 import { CATEGORIES, TYPES } from "@/lib/categories";
@@ -24,20 +25,27 @@ const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
  * Client-side filtering UI for the Browse page. Receives the full dataset plus
  * any initial filters parsed from the URL, then filters in-memory as the user
  * types/toggles — instant, no round-trips.
+ *
+ * Active filters are mirrored back into the query string (replaceState, no
+ * navigation) so any filter state is shareable as a link.
  */
 export function BrowseClient({
   resources,
   initialQuery = "",
   initialCategory = "all",
+  initialType = "all",
+  initialStatus = "all",
 }: {
   resources: Resource[];
   initialQuery?: string;
   initialCategory?: CategoryName | "all";
+  initialType?: ResourceType | "all";
+  initialStatus?: StatusFilter;
 }) {
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState<CategoryName | "all">(initialCategory);
-  const [type, setType] = useState<ResourceType | "all">("all");
-  const [status, setStatus] = useState<StatusFilter>("all");
+  const [type, setType] = useState<ResourceType | "all">(initialType);
+  const [status, setStatus] = useState<StatusFilter>(initialStatus);
 
   const results = useMemo(
     () => filterResources(resources, { query, category, type, status }),
@@ -46,6 +54,22 @@ export function BrowseClient({
 
   const isFiltering =
     query.trim() !== "" || category !== "all" || type !== "all" || status !== "all";
+
+  // Keep the URL shareable: reflect filters into the query string without
+  // triggering a navigation or server round-trip.
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (query.trim()) params.set("q", query.trim());
+    if (category !== "all") params.set("category", category);
+    if (type !== "all") params.set("type", type);
+    if (status !== "all") params.set("status", status);
+    const qs = params.toString();
+    window.history.replaceState(
+      null,
+      "",
+      qs ? `?${qs}` : window.location.pathname
+    );
+  }, [query, category, type, status]);
 
   function resetFilters() {
     setQuery("");
@@ -56,96 +80,111 @@ export function BrowseClient({
 
   return (
     <div>
-      {/* Filter controls */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        {/* Search */}
-        <div className="relative">
-          <svg
-            viewBox="0 0 20 20"
-            fill="none"
-            className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
-            aria-hidden
-          >
-            <path
-              d="m18 18-3.5-3.5M16 9a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
+      {/* Filter panel — sticks below the navbar on desktop */}
+      <div className="z-30 lg:sticky lg:top-[4.5rem]">
+        <div className="rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-sm backdrop-blur-md">
+          {/* Search */}
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-slate-400"
+              aria-hidden
             />
-          </svg>
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by name, tag, or keyword…"
-            aria-label="Search resources"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-scarlet-300 focus:bg-white focus:outline-none focus:ring-4 focus:ring-scarlet-100"
-          />
-        </div>
-
-        {/* Dropdowns + status segmented control */}
-        <div className="mt-3 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Select
-              label="Category"
-              value={category}
-              onChange={(v) => setCategory(v as CategoryName | "all")}
-              options={[
-                { value: "all", label: "All categories" },
-                ...CATEGORIES.map((c) => ({
-                  value: c.name,
-                  label: `${c.icon}  ${c.name}`,
-                })),
-              ]}
-            />
-            <Select
-              label="Type"
-              value={type}
-              onChange={(v) => setType(v as ResourceType | "all")}
-              options={[
-                { value: "all", label: "All types" },
-                ...TYPES.map((t) => ({
-                  value: t.type,
-                  label: `${t.icon}  ${t.label}`,
-                })),
-              ]}
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search by name, tag, or keyword…"
+              aria-label="Search resources"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-scarlet-300 focus:bg-white focus:outline-none focus:ring-4 focus:ring-scarlet-600/10"
             />
           </div>
 
-          <div className="inline-flex w-full rounded-xl border border-slate-200 bg-slate-50 p-1 sm:w-auto">
-            {STATUS_OPTIONS.map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => setStatus(opt.value)}
-                className={cn(
-                  "flex-1 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors sm:flex-none",
-                  status === opt.value
-                    ? "bg-white text-scarlet-700 shadow-sm"
-                    : "text-slate-500 hover:text-slate-700"
-                )}
-              >
-                {opt.label}
-              </button>
-            ))}
+          {/* Dropdowns + status segmented control */}
+          <div className="mt-3 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Select
+                label="Category"
+                value={category}
+                onChange={(v) => setCategory(v as CategoryName | "all")}
+                options={[
+                  { value: "all", label: "All categories" },
+                  ...CATEGORIES.map((c) => ({ value: c.name, label: c.name })),
+                ]}
+              />
+              <Select
+                label="Type"
+                value={type}
+                onChange={(v) => setType(v as ResourceType | "all")}
+                options={[
+                  { value: "all", label: "All types" },
+                  ...TYPES.map((t) => ({ value: t.type, label: t.label })),
+                ]}
+              />
+            </div>
+
+            <div
+              className="inline-flex w-full rounded-xl border border-slate-200 bg-slate-50 p-1 sm:w-auto"
+              role="group"
+              aria-label="Filter by source"
+            >
+              {STATUS_OPTIONS.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setStatus(opt.value)}
+                  aria-pressed={status === opt.value}
+                  className={cn(
+                    "flex-1 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors sm:flex-none",
+                    status === opt.value
+                      ? "bg-white text-scarlet-700 shadow-sm"
+                      : "text-slate-500 hover:text-slate-700"
+                  )}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Result count + clear */}
-      <div className="mt-5 flex items-center justify-between">
-        <p className="text-sm text-slate-500">
+      {/* Result meta: count + active filter chips */}
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        <p className="mr-1 text-sm text-slate-500">
           <span className="font-semibold text-slate-900">{results.length}</span>{" "}
           {results.length === 1 ? "resource" : "resources"}
           {isFiltering ? " found" : ""}
         </p>
+
+        {query.trim() && (
+          <FilterChip
+            label={`“${query.trim()}”`}
+            onRemove={() => setQuery("")}
+          />
+        )}
+        {category !== "all" && (
+          <FilterChip label={category} onRemove={() => setCategory("all")} />
+        )}
+        {type !== "all" && (
+          <FilterChip
+            label={TYPES.find((t) => t.type === type)?.label ?? type}
+            onRemove={() => setType("all")}
+          />
+        )}
+        {status !== "all" && (
+          <FilterChip
+            label={STATUS_OPTIONS.find((s) => s.value === status)?.label ?? status}
+            onRemove={() => setStatus("all")}
+          />
+        )}
+
         {isFiltering && (
           <button
             type="button"
             onClick={resetFilters}
-            className="text-sm font-medium text-scarlet-600 hover:text-scarlet-700"
+            className="ml-auto text-sm font-medium text-scarlet-600 transition-colors hover:text-scarlet-700"
           >
-            Clear filters
+            Clear all
           </button>
         )}
       </div>
@@ -166,7 +205,30 @@ export function BrowseClient({
   );
 }
 
-/** Styled native select with a floating label. */
+/** Removable chip showing one active filter. */
+function FilterChip({
+  label,
+  onRemove,
+}: {
+  label: string;
+  onRemove: () => void;
+}) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full border border-scarlet-200/70 bg-scarlet-50 py-0.5 pl-2.5 pr-1 text-xs font-medium text-scarlet-700">
+      {label}
+      <button
+        type="button"
+        onClick={onRemove}
+        aria-label={`Remove ${label} filter`}
+        className="rounded-full p-0.5 transition-colors hover:bg-scarlet-100"
+      >
+        <X className="h-3 w-3" aria-hidden />
+      </button>
+    </span>
+  );
+}
+
+/** Styled native select with a chevron affordance. */
 function Select({
   label,
   value,
@@ -184,7 +246,7 @@ function Select({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-3 pr-9 text-sm font-medium text-slate-700 focus:border-scarlet-300 focus:bg-white focus:outline-none focus:ring-4 focus:ring-scarlet-100 sm:w-48"
+        className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-3.5 pr-9 text-sm font-medium text-slate-700 transition-colors focus:border-scarlet-300 focus:bg-white focus:outline-none focus:ring-4 focus:ring-scarlet-600/10 sm:w-48"
       >
         {options.map((opt) => (
           <option key={opt.value} value={opt.value}>
@@ -192,20 +254,10 @@ function Select({
           </option>
         ))}
       </select>
-      <svg
-        viewBox="0 0 20 20"
-        fill="none"
+      <ChevronDown
         className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
         aria-hidden
-      >
-        <path
-          d="m6 8 4 4 4-4"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+      />
     </label>
   );
 }

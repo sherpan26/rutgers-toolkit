@@ -22,6 +22,7 @@ survival guide_.
 - [Next.js 16](https://nextjs.org/) (App Router) + React 19
 - TypeScript
 - Tailwind CSS v4 (CSS-first `@theme` config)
+- [lucide-react](https://lucide.dev/) for icons
 - Local mock data today → Supabase later (only `src/data/resources.ts` changes)
 
 ## 🚀 Getting started

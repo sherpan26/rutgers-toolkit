@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { CheckCircle2, ChevronDown } from "lucide-react";
 import { CATEGORIES, TYPES } from "@/lib/categories";
 import type { Platform } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -67,31 +68,29 @@ export function SubmitForm() {
   // ───────────────────────────── Success state ─────────────────────────────
   if (submittedName) {
     return (
-      <div className="rounded-3xl border border-emerald-200 bg-emerald-50 p-8 text-center">
-        <div
-          className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-3xl"
-          aria-hidden
-        >
-          ✅
+      <div className="rounded-3xl border border-emerald-200 bg-emerald-50/70 p-8 text-center sm:p-10">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600">
+          <CheckCircle2 className="h-7 w-7" strokeWidth={1.75} aria-hidden />
         </div>
-        <h2 className="mt-4 text-2xl font-bold text-slate-900">
+        <h2 className="mt-5 text-2xl font-bold tracking-tight text-slate-900">
           Thanks for the submission!
         </h2>
-        <p className="mx-auto mt-2 max-w-md text-slate-600">
+        <p className="mx-auto mt-2 max-w-md leading-relaxed text-slate-600">
           <span className="font-semibold">{submittedName}</span> has been sent to
-          our review queue. Once it&apos;s checked, it&apos;ll show up in the toolkit.
+          our review queue. Once it&apos;s checked, it&apos;ll show up in the
+          toolkit.
         </p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
             onClick={resetForm}
-            className="rounded-xl bg-scarlet-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-scarlet-700"
+            className="rounded-xl bg-scarlet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-scarlet-700"
           >
             Submit another
           </button>
           <Link
             href="/browse"
-            className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+            className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50"
           >
             Browse resources
           </Link>
@@ -104,142 +103,191 @@ export function SubmitForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+      className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm"
     >
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <Field label="Resource name" required className="sm:col-span-2">
-          <input
-            type="text"
-            required
-            value={form.name}
-            onChange={(e) => update("name", e.target.value)}
-            placeholder="e.g. Rutgers Bus Tracker"
-            className={inputClass}
-          />
-        </Field>
+      <div className="space-y-10 p-6 sm:p-8">
+        {/* Section 1 — the resource itself */}
+        <FormSection
+          step="01"
+          title="The resource"
+          caption="What is it, and where does it live?"
+        >
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <Field label="Resource name" required className="sm:col-span-2">
+              <input
+                type="text"
+                required
+                value={form.name}
+                onChange={(e) => update("name", e.target.value)}
+                placeholder="e.g. Rutgers Bus Tracker"
+                className={inputClass}
+              />
+            </Field>
 
-        <Field label="URL" required className="sm:col-span-2">
-          <input
-            type="url"
-            required
-            value={form.url}
-            onChange={(e) => update("url", e.target.value)}
-            placeholder="https://"
-            className={inputClass}
-          />
-        </Field>
+            <Field
+              label="URL"
+              required
+              hint="Direct link to the tool"
+              className="sm:col-span-2"
+            >
+              <input
+                type="url"
+                required
+                value={form.url}
+                onChange={(e) => update("url", e.target.value)}
+                placeholder="https://"
+                className={inputClass}
+              />
+            </Field>
 
-        <Field label="Category" required>
-          <select
-            required
-            value={form.category}
-            onChange={(e) => update("category", e.target.value)}
-            className={cn(inputClass, !form.category && "text-slate-400")}
-          >
-            <option value="" disabled>
-              Select a category
-            </option>
-            {CATEGORIES.map((c) => (
-              <option key={c.name} value={c.name} className="text-slate-900">
-                {c.icon}  {c.name}
-              </option>
-            ))}
-          </select>
-        </Field>
-
-        <Field label="Type" required>
-          <select
-            required
-            value={form.type}
-            onChange={(e) => update("type", e.target.value)}
-            className={cn(inputClass, !form.type && "text-slate-400")}
-          >
-            <option value="" disabled>
-              Select a type
-            </option>
-            {TYPES.map((t) => (
-              <option key={t.type} value={t.type} className="text-slate-900">
-                {t.icon}  {t.label}
-              </option>
-            ))}
-          </select>
-        </Field>
-
-        <Field label="Platforms" className="sm:col-span-2">
-          <div className="flex flex-wrap gap-2">
-            {PLATFORMS.map((platform) => {
-              const active = platforms.includes(platform);
-              return (
-                <button
-                  key={platform}
-                  type="button"
-                  onClick={() => togglePlatform(platform)}
-                  aria-pressed={active}
+            <Field label="Category" required>
+              <SelectWrap>
+                <select
+                  required
+                  value={form.category}
+                  onChange={(e) => update("category", e.target.value)}
                   className={cn(
-                    "rounded-full border px-3 py-1.5 text-sm font-medium transition-colors",
-                    active
-                      ? "border-scarlet-300 bg-scarlet-50 text-scarlet-700"
-                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                    inputClass,
+                    "appearance-none pr-9",
+                    !form.category && "text-slate-400"
                   )}
                 >
-                  {platform}
-                </button>
-              );
-            })}
+                  <option value="" disabled>
+                    Select a category
+                  </option>
+                  {CATEGORIES.map((c) => (
+                    <option key={c.name} value={c.name} className="text-slate-900">
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </SelectWrap>
+            </Field>
+
+            <Field label="Type" required>
+              <SelectWrap>
+                <select
+                  required
+                  value={form.type}
+                  onChange={(e) => update("type", e.target.value)}
+                  className={cn(
+                    inputClass,
+                    "appearance-none pr-9",
+                    !form.type && "text-slate-400"
+                  )}
+                >
+                  <option value="" disabled>
+                    Select a type
+                  </option>
+                  {TYPES.map((t) => (
+                    <option key={t.type} value={t.type} className="text-slate-900">
+                      {t.label}
+                    </option>
+                  ))}
+                </select>
+              </SelectWrap>
+            </Field>
+
+            <Field
+              label="Platforms"
+              hint="Select all that apply"
+              className="sm:col-span-2"
+            >
+              <div className="flex flex-wrap gap-2">
+                {PLATFORMS.map((platform) => {
+                  const active = platforms.includes(platform);
+                  return (
+                    <button
+                      key={platform}
+                      type="button"
+                      onClick={() => togglePlatform(platform)}
+                      aria-pressed={active}
+                      className={cn(
+                        "rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors",
+                        active
+                          ? "border-scarlet-300 bg-scarlet-50 text-scarlet-700"
+                          : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"
+                      )}
+                    >
+                      {platform}
+                    </button>
+                  );
+                })}
+              </div>
+            </Field>
           </div>
-        </Field>
+        </FormSection>
 
-        <Field label="Description" required className="sm:col-span-2">
-          <textarea
-            required
-            rows={3}
-            value={form.description}
-            onChange={(e) => update("description", e.target.value)}
-            placeholder="What is it, in one or two sentences?"
-            className={cn(inputClass, "resize-y")}
-          />
-        </Field>
+        {/* Section 2 — the pitch */}
+        <FormSection
+          step="02"
+          title="Make the case"
+          caption="Help us (and other students) understand why it belongs here."
+        >
+          <div className="grid grid-cols-1 gap-5">
+            <Field label="Description" required>
+              <textarea
+                required
+                rows={3}
+                value={form.description}
+                onChange={(e) => update("description", e.target.value)}
+                placeholder="What is it, in one or two sentences?"
+                className={cn(inputClass, "resize-y")}
+              />
+            </Field>
 
-        <Field label="Creator / maintainer">
-          <input
-            type="text"
-            value={form.creator}
-            onChange={(e) => update("creator", e.target.value)}
-            placeholder="e.g. Rutgers OIT, a student club…"
-            className={inputClass}
-          />
-        </Field>
+            <Field label="Why is it useful?" required>
+              <textarea
+                required
+                rows={3}
+                value={form.whyUseful}
+                onChange={(e) => update("whyUseful", e.target.value)}
+                placeholder="What problem does it solve for students?"
+                className={cn(inputClass, "resize-y")}
+              />
+            </Field>
+          </div>
+        </FormSection>
 
-        <Field label="Your email" hint="Optional — in case we have questions">
-          <input
-            type="email"
-            value={form.email}
-            onChange={(e) => update("email", e.target.value)}
-            placeholder="netid@rutgers.edu"
-            className={inputClass}
-          />
-        </Field>
+        {/* Section 3 — attribution & contact */}
+        <FormSection
+          step="03"
+          title="Attribution & contact"
+          caption="Both optional — but they help us verify faster."
+        >
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <Field label="Creator / maintainer">
+              <input
+                type="text"
+                value={form.creator}
+                onChange={(e) => update("creator", e.target.value)}
+                placeholder="e.g. Rutgers OIT, a student club…"
+                className={inputClass}
+              />
+            </Field>
 
-        <Field label="Why is it useful?" required className="sm:col-span-2">
-          <textarea
-            required
-            rows={3}
-            value={form.whyUseful}
-            onChange={(e) => update("whyUseful", e.target.value)}
-            placeholder="What problem does it solve for students?"
-            className={cn(inputClass, "resize-y")}
-          />
-        </Field>
+            <Field label="Your email" hint="In case we have questions">
+              <input
+                type="email"
+                value={form.email}
+                onChange={(e) => update("email", e.target.value)}
+                placeholder="netid@rutgers.edu"
+                className={inputClass}
+              />
+            </Field>
+          </div>
+        </FormSection>
       </div>
 
-      <div className="flex flex-col-reverse items-center justify-between gap-3 border-t border-slate-100 pt-5 sm:flex-row">
+      {/* Action bar */}
+      <div className="flex flex-col-reverse items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-6 py-4 sm:flex-row sm:px-8">
         <p className="text-xs text-slate-400">
-          Submissions are reviewed before going live. No account needed.
+          Submissions are reviewed by hand before going live. No account needed.
         </p>
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-xl bg-scarlet-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-scarlet-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+          className="w-full rounded-xl bg-scarlet-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-scarlet-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
         >
           {submitting ? "Submitting…" : "Submit resource"}
         </button>
@@ -249,7 +297,48 @@ export function SubmitForm() {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-scarlet-300 focus:bg-white focus:outline-none focus:ring-4 focus:ring-scarlet-100";
+  "w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-scarlet-300 focus:bg-white focus:outline-none focus:ring-4 focus:ring-scarlet-600/10";
+
+/** Numbered form section with title + caption. */
+function FormSection({
+  step,
+  title,
+  caption,
+  children,
+}: {
+  step: string;
+  title: string;
+  caption: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <fieldset>
+      <legend className="flex items-baseline gap-2.5">
+        <span className="font-mono text-xs font-semibold text-scarlet-600">
+          {step}
+        </span>
+        <span className="text-base font-bold tracking-tight text-slate-900">
+          {title}
+        </span>
+      </legend>
+      <p className="mt-1 pl-[1.875rem] text-xs text-slate-400">{caption}</p>
+      <div className="mt-5">{children}</div>
+    </fieldset>
+  );
+}
+
+/** Wraps a native select with a chevron affordance. */
+function SelectWrap({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="relative block">
+      {children}
+      <ChevronDown
+        className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+        aria-hidden
+      />
+    </span>
+  );
+}
 
 /** Labeled field wrapper with optional required marker + hint. */
 function Field({
@@ -267,10 +356,16 @@ function Field({
 }) {
   return (
     <label className={cn("block", className)}>
-      <span className="mb-1.5 flex items-center gap-1 text-sm font-medium text-slate-700">
+      <span className="mb-1.5 flex items-baseline gap-1.5 text-sm font-medium text-slate-700">
         {label}
-        {required && <span className="text-scarlet-600">*</span>}
-        {hint && <span className="font-normal text-slate-400">· {hint}</span>}
+        {required && (
+          <span className="text-scarlet-600" aria-hidden>
+            *
+          </span>
+        )}
+        {hint && (
+          <span className="text-xs font-normal text-slate-400">· {hint}</span>
+        )}
       </span>
       {children}
     </label>

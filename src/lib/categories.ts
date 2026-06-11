@@ -1,80 +1,112 @@
+import {
+  BookOpen,
+  Bot,
+  Briefcase,
+  Building2,
+  Bus,
+  Globe,
+  GraduationCap,
+  HeartPulse,
+  Home,
+  Landmark,
+  PartyPopper,
+  Puzzle,
+  Smartphone,
+  UtensilsCrossed,
+  Wallet,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
 import type { CategoryName, ResourceType } from "./types";
 
 /**
  * Presentation metadata for each category.
  *
- * We keep icon (emoji — zero-dependency), a short blurb, and a Tailwind class
- * pair here so every place that renders a category (home grid, badges, filters,
- * detail page) stays visually consistent and is driven by one source of truth.
+ * One source of truth for how a category looks everywhere: its lucide icon,
+ * a short blurb, the tinted "tile" treatment behind the icon, and the small
+ * colored dot used in category chips. Every surface (home grid, cards,
+ * badges, detail page) reads from here so the system stays consistent.
  */
 export interface CategoryMeta {
   name: CategoryName;
-  icon: string;
+  icon: LucideIcon;
   description: string;
-  /** Tailwind classes for the soft "chip" treatment (bg + text + border). */
-  accent: string;
+  /** Icon tile treatment — background tint + icon color. */
+  tile: string;
+  /** Colored dot used in the neutral category chip. */
+  dot: string;
 }
 
 export const CATEGORIES: CategoryMeta[] = [
   {
     name: "Transportation",
-    icon: "🚌",
+    icon: Bus,
     description: "Bus tracking, parking, and getting around campus.",
-    accent: "bg-sky-50 text-sky-700 border-sky-200",
+    tile: "bg-sky-50 text-sky-600",
+    dot: "bg-sky-500",
   },
   {
     name: "Food",
-    icon: "🍕",
+    icon: UtensilsCrossed,
     description: "Dining halls, menus, and the best eats near campus.",
-    accent: "bg-orange-50 text-orange-700 border-orange-200",
+    tile: "bg-orange-50 text-orange-600",
+    dot: "bg-orange-500",
   },
   {
     name: "Academics",
-    icon: "📚",
+    icon: GraduationCap,
     description: "Course planning, Canvas, grades, and study help.",
-    accent: "bg-indigo-50 text-indigo-700 border-indigo-200",
+    tile: "bg-indigo-50 text-indigo-600",
+    dot: "bg-indigo-500",
   },
   {
     name: "Housing",
-    icon: "🏠",
+    icon: Home,
     description: "On-campus housing and off-campus apartment hunting.",
-    accent: "bg-amber-50 text-amber-700 border-amber-200",
+    tile: "bg-amber-50 text-amber-600",
+    dot: "bg-amber-500",
   },
   {
     name: "Career",
-    icon: "💼",
+    icon: Briefcase,
     description: "Internships, job fairs, advising, and Handshake.",
-    accent: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    tile: "bg-emerald-50 text-emerald-600",
+    dot: "bg-emerald-500",
   },
   {
     name: "Campus Life",
-    icon: "🎉",
+    icon: PartyPopper,
     description: "Clubs, events, news, and the Rutgers community.",
-    accent: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200",
+    tile: "bg-fuchsia-50 text-fuchsia-600",
+    dot: "bg-fuchsia-500",
   },
   {
     name: "Finance",
-    icon: "💳",
+    icon: Wallet,
     description: "Term bills, financial aid, and student accounts.",
-    accent: "bg-teal-50 text-teal-700 border-teal-200",
+    tile: "bg-teal-50 text-teal-600",
+    dot: "bg-teal-500",
   },
   {
     name: "Safety & Health",
-    icon: "🛡️",
+    icon: HeartPulse,
     description: "Campus safety, health services, and wellness.",
-    accent: "bg-rose-50 text-rose-700 border-rose-200",
+    tile: "bg-rose-50 text-rose-600",
+    dot: "bg-rose-500",
   },
   {
     name: "Tech Tools",
-    icon: "🛠️",
+    icon: Wrench,
     description: "NetID, email, WiFi, and student software.",
-    accent: "bg-slate-100 text-slate-700 border-slate-200",
+    tile: "bg-slate-100 text-slate-600",
+    dot: "bg-slate-500",
   },
   {
     name: "Official Rutgers Links",
-    icon: "🎓",
+    icon: Landmark,
     description: "Core portals and official university services.",
-    accent: "bg-scarlet-50 text-scarlet-700 border-scarlet-200",
+    tile: "bg-scarlet-50 text-scarlet-600",
+    dot: "bg-scarlet-600",
   },
 ];
 
@@ -95,16 +127,16 @@ export function getCategoryMeta(name: CategoryName): CategoryMeta {
 export interface TypeMeta {
   type: ResourceType;
   label: string;
-  icon: string;
+  icon: LucideIcon;
 }
 
 export const TYPES: TypeMeta[] = [
-  { type: "app", label: "App", icon: "📱" },
-  { type: "website", label: "Website", icon: "🌐" },
-  { type: "guide", label: "Guide", icon: "📝" },
-  { type: "extension", label: "Extension", icon: "🧩" },
-  { type: "bot", label: "Bot", icon: "🤖" },
-  { type: "official", label: "Official", icon: "🏛️" },
+  { type: "app", label: "App", icon: Smartphone },
+  { type: "website", label: "Website", icon: Globe },
+  { type: "guide", label: "Guide", icon: BookOpen },
+  { type: "extension", label: "Extension", icon: Puzzle },
+  { type: "bot", label: "Bot", icon: Bot },
+  { type: "official", label: "Official", icon: Building2 },
 ];
 
 export const TYPE_MAP: Record<ResourceType, TypeMeta> = TYPES.reduce((acc, t) => {
