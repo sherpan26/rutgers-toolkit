@@ -23,7 +23,11 @@
 }
 
 :root {
-  --background: #f8fafc; /* slate-50 — soft neutral canvas */
+  /*
+    Canvas sits between slate-50 and slate-100: deep enough that white cards
+    and white section bands clearly read as surfaces, soft enough to stay calm.
+  */
+  --background: #f3f5f9;
   --foreground: #0f172a; /* slate-900 */
 }
 

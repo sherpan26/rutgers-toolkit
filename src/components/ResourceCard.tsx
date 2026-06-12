@@ -1,9 +1,15 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowUpRight, BadgeCheck } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, BadgeCheck, Ticket } from "lucide-react";
 import { getCategoryMeta } from "@/lib/categories";
 import type { Resource } from "@/lib/types";
-import { cn, getHostname } from "@/lib/utils";
-import { CategoryBadge, SourceTrustBadge, TypeBadge } from "./Badge";
+import { cn, formatDate, getHostname } from "@/lib/utils";
+import {
+  Badge,
+  CategoryBadge,
+  PerkTypeBadge,
+  SourceTrustBadge,
+  TypeBadge,
+} from "./Badge";
 
 /**
  * The primary unit of the UI — a fully clickable card linking to the
@@ -13,10 +19,15 @@ import { CategoryBadge, SourceTrustBadge, TypeBadge } from "./Badge";
  * glyph, hostname), description in the middle, then one calm metadata row
  * pinned to the bottom: category chip, type chip, and a single combined
  * source/trust chip ("Official Rutgers · Verified") instead of badge soup.
+ *
+ * Perk resources (any resource carrying `perkType`) additionally show the
+ * perk type, eligibility, and how to claim — the facts a student needs
+ * before clicking through.
  */
 export function ResourceCard({ resource }: { resource: Resource }) {
   const meta = getCategoryMeta(resource.category);
   const Icon = meta.icon;
+  const isPerk = Boolean(resource.perkType);
 
   return (
     <Link
@@ -64,6 +75,41 @@ export function ResourceCard({ resource }: { resource: Resource }) {
       <p className="mb-4 mt-3 line-clamp-2 text-sm leading-relaxed text-slate-600">
         {resource.description}
       </p>
+
+      {/* Perk facts — only rendered when the resource is a benefit */}
+      {isPerk && (
+        <div className="mb-4 space-y-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <PerkTypeBadge perkType={resource.perkType!} />
+            {resource.eligibility && (
+              <Badge className="border-slate-200 bg-slate-50 text-slate-600">
+                {resource.eligibility}
+              </Badge>
+            )}
+          </div>
+          {resource.redemptionMethod && (
+            <p className="flex items-center justify-between gap-2 text-xs text-slate-500">
+              <span className="flex min-w-0 items-center gap-1.5">
+                <Ticket
+                  className="h-3.5 w-3.5 shrink-0 text-slate-400"
+                  aria-hidden
+                />
+                <span className="truncate">
+                  How to claim:{" "}
+                  <span className="font-medium text-slate-700">
+                    {resource.redemptionMethod}
+                  </span>
+                </span>
+              </span>
+              {resource.lastVerifiedAt && (
+                <span className="shrink-0 text-slate-400">
+                  Checked {formatDate(resource.lastVerifiedAt)}
+                </span>
+              )}
+            </p>
+          )}
+        </div>
+      )}
 
       <div className="mt-auto flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3.5">
         <CategoryBadge category={resource.category} />

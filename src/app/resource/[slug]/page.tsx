@@ -3,16 +3,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   AlertTriangle,
+  BadgePercent,
+  CalendarClock,
   ChevronRight,
   ExternalLink,
   Lightbulb,
   ShieldCheck,
+  Ticket,
+  UserCheck,
 } from "lucide-react";
-import {
-  CategoryBadge,
-  SourceTrustBadge,
-  TypeBadge,
-} from "@/components/Badge";
+import { CategoryBadge, SourceTrustBadge, TypeBadge } from "@/components/Badge";
 import { ResourceCard } from "@/components/ResourceCard";
 import { ReportBrokenLink } from "@/components/ReportBrokenLink";
 import {
@@ -63,7 +63,6 @@ export default async function ResourceDetailPage({
   const verificationMeta = getVerificationMeta(resource.verificationStatus);
   const alternatives = getAlternativesFor(resource);
   const CategoryIcon = categoryMeta.icon;
-  const TypeIcon = typeMeta.icon;
   const SourceIcon = sourceMeta.icon;
   const VerificationIcon = verificationMeta.icon;
 
@@ -71,13 +70,14 @@ export default async function ResourceDetailPage({
   const isNonRutgers =
     resource.sourceType === "Community-made" ||
     resource.sourceType === "Third-party";
+  const isPerk = Boolean(resource.perkType);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
       {/* Breadcrumb */}
       <nav
         aria-label="Breadcrumb"
-        className="mb-6 flex items-center gap-1 text-sm text-slate-500"
+        className="mb-5 flex items-center gap-1 text-sm text-slate-500"
       >
         <Link href="/browse" className="transition-colors hover:text-scarlet-600">
           Browse
@@ -95,7 +95,7 @@ export default async function ResourceDetailPage({
         </span>
       </nav>
 
-      {/* Header */}
+      {/* Hero card: identity + CTA + quick facts */}
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-start gap-4">
@@ -112,7 +112,10 @@ export default async function ResourceDetailPage({
               <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
                 {resource.name}
               </h1>
-              <p className="mt-2 max-w-xl leading-relaxed text-slate-600">
+              <p className="mt-0.5 text-sm text-slate-400">
+                {getHostname(resource.url)}
+              </p>
+              <p className="mt-2.5 max-w-xl leading-relaxed text-slate-600">
                 {resource.description}
               </p>
               <div className="mt-4 flex flex-wrap gap-1.5">
@@ -136,6 +139,32 @@ export default async function ResourceDetailPage({
             <ExternalLink className="h-4 w-4" aria-hidden />
           </a>
         </div>
+
+        {/* Quick facts bar */}
+        <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-4">
+          <QuickFact label="Type" value={typeMeta.label} />
+          <QuickFact
+            label="Source"
+            value={resource.sourceType}
+            sub={verificationMeta.label}
+            subClass={
+              resource.verificationStatus === "verified"
+                ? "text-emerald-600"
+                : resource.verificationStatus === "deprecated"
+                  ? "text-amber-600"
+                  : "text-slate-400"
+            }
+          />
+          <QuickFact label="Campus" value={resource.campus} />
+          <QuickFact
+            label="Last checked"
+            value={
+              resource.lastVerifiedAt
+                ? formatDate(resource.lastVerifiedAt)
+                : "Not yet"
+            }
+          />
+        </div>
       </div>
 
       {/* Deprecated banner */}
@@ -153,10 +182,10 @@ export default async function ResourceDetailPage({
         </div>
       )}
 
-      {/* Body: content + sidebar */}
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+      {/* Body: main column + combined sidebar */}
+      <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-3">
         {/* Main column */}
-        <div className="space-y-6 lg:col-span-2">
+        <div className="space-y-5 lg:col-span-2">
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="text-lg font-bold text-slate-900">About</h2>
             <p className="mt-3 leading-relaxed text-slate-600">
@@ -200,11 +229,52 @@ export default async function ResourceDetailPage({
               </div>
             )}
           </section>
+
+          {/* Perk details — only for benefit resources */}
+          {isPerk && (
+            <section className="rounded-2xl border border-cyan-100 bg-white p-6 shadow-sm">
+              <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
+                <BadgePercent
+                  className="h-5 w-5 text-cyan-600"
+                  strokeWidth={1.75}
+                  aria-hidden
+                />
+                Perk details
+              </h2>
+              <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <PerkFact
+                  icon={BadgePercent}
+                  label="Perk type"
+                  value={resource.perkType!}
+                />
+                {resource.eligibility && (
+                  <PerkFact
+                    icon={UserCheck}
+                    label="Who's eligible"
+                    value={resource.eligibility}
+                  />
+                )}
+                {resource.redemptionMethod && (
+                  <PerkFact
+                    icon={Ticket}
+                    label="How to claim"
+                    value={resource.redemptionMethod}
+                  />
+                )}
+                {resource.expiresAt && (
+                  <PerkFact
+                    icon={CalendarClock}
+                    label="Expires"
+                    value={formatDate(resource.expiresAt)}
+                  />
+                )}
+              </dl>
+            </section>
+          )}
         </div>
 
-        {/* Sidebar */}
-        <aside className="space-y-6">
-          {/* Trust & ownership */}
+        {/* Sidebar: one combined trust + details card (no stacked gaps) */}
+        <aside>
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400">
               Trust &amp; ownership
@@ -272,29 +342,17 @@ export default async function ResourceDetailPage({
               </div>
             )}
 
-            <p className="mt-4 flex gap-2 border-t border-slate-100 pt-4 text-xs leading-relaxed text-slate-400">
+            <p className="mt-4 flex gap-2 text-xs leading-relaxed text-slate-400">
               <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden />
               Only enter your NetID on rutgers.edu or officially linked Rutgers
               services.
             </p>
-          </section>
 
-          {/* Details */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400">
-              Details
-            </h2>
-            <dl className="mt-4 space-y-3.5 text-sm">
-              <DetailRow label="Type">
-                <span className="inline-flex items-center gap-1.5">
-                  <TypeIcon className="h-3.5 w-3.5 text-slate-400" aria-hidden />
-                  {typeMeta.label}
-                </span>
-              </DetailRow>
+            {/* Compact details — merged here so the sidebar is one block */}
+            <dl className="mt-5 space-y-3 border-t border-slate-100 pt-4 text-sm">
               <DetailRow label="Platforms">
                 {resource.platforms.join(", ")}
               </DetailRow>
-              <DetailRow label="Campus">{resource.campus}</DetailRow>
               {resource.creatorName && (
                 <DetailRow label="Maintained by">
                   {resource.creatorName}
@@ -312,7 +370,7 @@ export default async function ResourceDetailPage({
               </DetailRow>
             </dl>
 
-            <div className="mt-5 border-t border-slate-100 pt-4">
+            <div className="mt-4 border-t border-slate-100 pt-4">
               <ReportBrokenLink resourceName={resource.name} />
             </div>
           </section>
@@ -321,7 +379,7 @@ export default async function ResourceDetailPage({
 
       {/* Alternatives */}
       {alternatives.length > 0 && (
-        <section className="mt-12">
+        <section className="mt-10">
           <p className="text-xs font-semibold uppercase tracking-widest text-scarlet-600">
             Keep exploring
           </p>
@@ -338,6 +396,60 @@ export default async function ResourceDetailPage({
           </div>
         </section>
       )}
+    </div>
+  );
+}
+
+/** One cell of the hero quick-facts bar. */
+function QuickFact({
+  label,
+  value,
+  sub,
+  subClass,
+}: {
+  label: string;
+  value: string;
+  sub?: string;
+  subClass?: string;
+}) {
+  return (
+    <div className="bg-slate-50/80 px-4 py-3">
+      <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+        {label}
+      </p>
+      <p className="mt-0.5 truncate text-sm font-semibold text-slate-900">
+        {value}
+        {sub && (
+          <span className={cn("ml-1.5 text-xs font-medium", subClass)}>
+            · {sub}
+          </span>
+        )}
+      </p>
+    </div>
+  );
+}
+
+/** One fact inside the Perk details panel. */
+function PerkFact({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: React.ComponentType<{
+    className?: string;
+    strokeWidth?: number;
+    "aria-hidden"?: boolean;
+  }>;
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
+      <dt className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+        <Icon className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
+        {label}
+      </dt>
+      <dd className="mt-1 text-sm font-semibold text-slate-800">{value}</dd>
     </div>
   );
 }

@@ -13,7 +13,7 @@
  * autocomplete + compile-time safety across filters, badges, and mock data.
  */
 
-/** The 10 problem-based categories shown across the app. */
+/** The 11 problem-based categories shown across the app. */
 export type CategoryName =
   | "Transportation"
   | "Food & Dining"
@@ -24,7 +24,8 @@ export type CategoryName =
   | "Campus Life"
   | "Money & Billing"
   | "Safety & Health"
-  | "Tech & NetID";
+  | "Tech & NetID"
+  | "Student Perks";
 
 /**
  * Who owns, maintains, or provides the resource.
@@ -67,6 +68,34 @@ export type Platform =
 /** Which campus the resource is most relevant to. */
 export type Campus = "All campuses" | "New Brunswick" | "Newark" | "Camden";
 
+/* ─────────────────────────── Student Perks fields ────────────────────────
+ * Optional, perk-only metadata. Money & Billing covers tuition/aid/billing;
+ * Student Perks covers benefits: free access, discounts, licenses, freebies.
+ * Any resource may carry these (e.g. the food pantry is a Campus Freebie),
+ * but they're primarily used by the Student Perks category.
+ */
+export type PerkType =
+  | "Free Access"
+  | "Student Discount"
+  | "Included with Tuition"
+  | "Campus Freebie"
+  | "Software License"
+  | "Limited-Time Deal";
+
+export type PerkEligibility =
+  | "Rutgers NetID"
+  | ".edu email"
+  | "Rutgers student ID"
+  | "All college students"
+  | "Rutgers students";
+
+export type RedemptionMethod =
+  | "Login with NetID"
+  | "Verify student email"
+  | "Show student ID"
+  | "Use Rutgers portal"
+  | "Visit provider site";
+
 /**
  * A single discoverable resource (app, site, guide, bot, …).
  *
@@ -96,6 +125,11 @@ export interface Resource {
   creatorName?: string;
   trustNote?: string;
   whyUseful?: string;
+  /** Perk-only metadata — present mainly on Student Perks resources. */
+  perkType?: PerkType;
+  eligibility?: PerkEligibility;
+  redemptionMethod?: RedemptionMethod;
+  expiresAt?: string;
   lastVerifiedAt?: string;
   /** ISO date the resource was added to the toolkit (powers "Recently added"). */
   createdAt: string;

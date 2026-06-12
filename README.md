@@ -17,6 +17,10 @@ survival guide_.
   source/ownership axis (Official Rutgers · Rutgers-affiliated · Community-made ·
   Third-party) plus verification status (Verified · Unverified · Deprecated)
   tells students who maintains each resource and how fresh the link is.
+- **Student Perks** — a first-class category for free access, discounts,
+  licenses, and campus freebies. Perk resources carry optional `perkType`,
+  `eligibility`, `redemptionMethod`, and `expiresAt` fields that surface on
+  cards ("How to claim: …"), the detail page, and the submit form.
 - **Resource detail** — full description, platforms, tags, verification + last-checked
   status, "Visit tool", a "Report broken link" action, and related alternatives.
 - **Submit** — a frontend-only suggestion form with validation and a success state.
@@ -53,8 +57,8 @@ src/
 │   └── not-found.tsx           # 404
 ├── components/                 # Navbar, Footer, Badge, ResourceCard,
 │                               #   SearchBar, BrowseClient, SubmitForm, …
-├── data/resources.ts           # 29 mock resources + typed query helpers
-└── lib/                        # types, category/source/type metadata, utils
+├── data/resources.ts           # 36 mock resources + typed query helpers
+└── lib/                        # types, category/source/type/perk metadata, utils
 ```
 
 ## 🧭 Architecture notes

@@ -2,8 +2,16 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CheckCircle2, ChevronDown } from "lucide-react";
-import { CATEGORIES, PLATFORMS, SOURCES, TYPES } from "@/lib/categories";
+import { BadgePercent, CheckCircle2, ChevronDown } from "lucide-react";
+import {
+  CATEGORIES,
+  PERK_ELIGIBILITIES,
+  PERK_TYPES,
+  PLATFORMS,
+  REDEMPTION_METHODS,
+  SOURCES,
+  TYPES,
+} from "@/lib/categories";
 import type { Platform } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +26,10 @@ const EMPTY_FORM = {
   whyUseful: "",
   trustNote: "",
   email: "",
+  perkType: "",
+  eligibility: "",
+  redemptionMethod: "",
+  expiresAt: "",
 };
 
 /**
@@ -34,6 +46,24 @@ export function SubmitForm() {
   function update<K extends keyof typeof form>(key: K, value: string) {
     setForm((prev) => ({ ...prev, [key]: value }));
   }
+
+  /** Changing category clears perk fields when leaving Student Perks. */
+  function updateCategory(value: string) {
+    setForm((prev) =>
+      value === "Student Perks"
+        ? { ...prev, category: value }
+        : {
+            ...prev,
+            category: value,
+            perkType: "",
+            eligibility: "",
+            redemptionMethod: "",
+            expiresAt: "",
+          }
+    );
+  }
+
+  const isPerkCategory = form.category === "Student Perks";
 
   function togglePlatform(platform: Platform) {
     setPlatforms((prev) =>
@@ -138,7 +168,7 @@ export function SubmitForm() {
                 <select
                   required
                   value={form.category}
-                  onChange={(e) => update("category", e.target.value)}
+                  onChange={(e) => updateCategory(e.target.value)}
                   className={cn(
                     inputClass,
                     "appearance-none pr-9",
@@ -236,6 +266,87 @@ export function SubmitForm() {
                 })}
               </div>
             </Field>
+
+            {/* Perk details — appear only for the Student Perks category */}
+            {isPerkCategory && (
+              <div className="grid grid-cols-1 gap-5 rounded-2xl border border-cyan-100 bg-cyan-50/40 p-4 sm:col-span-2 sm:grid-cols-2">
+                <p className="flex items-center gap-1.5 text-xs font-medium text-cyan-800 sm:col-span-2">
+                  <BadgePercent className="h-3.5 w-3.5" aria-hidden />
+                  Perk details — all optional, but they help students claim it
+                  faster.
+                </p>
+                <Field label="Perk type">
+                  <SelectWrap>
+                    <select
+                      value={form.perkType}
+                      onChange={(e) => update("perkType", e.target.value)}
+                      className={cn(
+                        inputClass,
+                        "appearance-none pr-9",
+                        !form.perkType && "text-slate-400"
+                      )}
+                    >
+                      <option value="">Select a perk type</option>
+                      {PERK_TYPES.map((p) => (
+                        <option key={p} value={p} className="text-slate-900">
+                          {p}
+                        </option>
+                      ))}
+                    </select>
+                  </SelectWrap>
+                </Field>
+                <Field label="Eligibility">
+                  <SelectWrap>
+                    <select
+                      value={form.eligibility}
+                      onChange={(e) => update("eligibility", e.target.value)}
+                      className={cn(
+                        inputClass,
+                        "appearance-none pr-9",
+                        !form.eligibility && "text-slate-400"
+                      )}
+                    >
+                      <option value="">Who can claim it?</option>
+                      {PERK_ELIGIBILITIES.map((p) => (
+                        <option key={p} value={p} className="text-slate-900">
+                          {p}
+                        </option>
+                      ))}
+                    </select>
+                  </SelectWrap>
+                </Field>
+                <Field label="Redemption method">
+                  <SelectWrap>
+                    <select
+                      value={form.redemptionMethod}
+                      onChange={(e) =>
+                        update("redemptionMethod", e.target.value)
+                      }
+                      className={cn(
+                        inputClass,
+                        "appearance-none pr-9",
+                        !form.redemptionMethod && "text-slate-400"
+                      )}
+                    >
+                      <option value="">How is it claimed?</option>
+                      {REDEMPTION_METHODS.map((p) => (
+                        <option key={p} value={p} className="text-slate-900">
+                          {p}
+                        </option>
+                      ))}
+                    </select>
+                  </SelectWrap>
+                </Field>
+                <Field label="Expires" hint="If it's a limited-time deal">
+                  <input
+                    type="date"
+                    value={form.expiresAt}
+                    onChange={(e) => update("expiresAt", e.target.value)}
+                    className={inputClass}
+                  />
+                </Field>
+              </div>
+            )}
           </div>
         </FormSection>
 

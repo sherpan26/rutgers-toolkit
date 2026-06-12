@@ -1,3 +1,4 @@
+import { BadgePercent } from "lucide-react";
 import {
   getCategoryMeta,
   getSourceMeta,
@@ -6,6 +7,7 @@ import {
 } from "@/lib/categories";
 import type {
   CategoryName,
+  PerkType,
   ResourceType,
   SourceType,
   VerificationStatus,
@@ -84,6 +86,16 @@ export function VerificationBadge({ status }: { status: VerificationStatus }) {
     <Badge className={meta.chip}>
       <Icon className="h-3 w-3" strokeWidth={2} aria-hidden />
       {meta.label}
+    </Badge>
+  );
+}
+
+/** Perk-type chip ("Free Access", "Student Discount", …) in the perks tint. */
+export function PerkTypeBadge({ perkType }: { perkType: PerkType }) {
+  return (
+    <Badge className="border-cyan-200 bg-cyan-50 text-cyan-700">
+      <BadgePercent className="h-3 w-3" strokeWidth={2} aria-hidden />
+      {perkType}
     </Badge>
   );
 }

@@ -25,6 +25,7 @@ import {
   getAllResources,
   getCategoryCounts,
   getFeaturedResources,
+  getPerkResources,
   getRecentlyAdded,
 } from "@/data/resources";
 
@@ -57,6 +58,7 @@ export default function HomePage() {
     (r) => r.verificationStatus === "verified"
   ).length;
   const featured = getFeaturedResources();
+  const perks = getPerkResources(6);
   const recent = getRecentlyAdded(6);
   const counts = getCategoryCounts();
 
@@ -77,13 +79,13 @@ export default function HomePage() {
           </span>
 
           <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-[3.25rem] sm:leading-[1.08]">
-            Every tool that makes{" "}
-            <span className="text-scarlet-600">Rutgers</span> easier.
-            <span className="block">In one place.</span>
+            Find the right{" "}
+            <span className="text-scarlet-600">Rutgers</span> resource.
+            <span className="block">Fast.</span>
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-            Search and discover the apps, guides, bots, and official links
-            students actually use — organized, vetted, and free.
+            Official portals, affiliated tools, student-built apps, guides, and
+            perks — in one trusted place.
           </p>
 
           <div className="mx-auto mt-8 max-w-xl">
@@ -99,39 +101,39 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Trust strip — explains the source/ownership model in one glance */}
+        {/* Compact trust strip — the source/ownership model in one glance */}
         <div className="relative border-t border-slate-100 bg-white/70 backdrop-blur-sm">
-          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 py-8 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-x-6 gap-y-4 px-4 py-6 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
             <TrustItem
               icon={Landmark}
               tone="bg-scarlet-50 text-scarlet-600"
               title="Official Rutgers"
-              caption="Owned and run by the university — rutgers.edu services."
+              caption="Owned and maintained by Rutgers."
             />
             <TrustItem
               icon={Building2}
               tone="bg-blue-50 text-blue-600"
               title="Rutgers-affiliated"
-              caption="Platforms Rutgers licenses and points students to, like Canvas."
+              caption="Used or linked by Rutgers, often through a partner."
             />
             <TrustItem
               icon={Users}
               tone="bg-violet-50 text-violet-600"
               title="Community-made"
-              caption="Built by students, clubs, and alumni — reviewed before listing."
+              caption="Built by students, clubs, alumni, or indie developers."
             />
             <TrustItem
               icon={BadgeCheck}
               tone="bg-emerald-50 text-emerald-600"
-              title="Verified links"
-              caption="Checked by hand, with last-verified dates on every page."
+              title="Verified"
+              caption="Checked recently, with last-verified dates where possible."
             />
           </div>
         </div>
       </section>
 
       {/* ─────────────────────── What are you trying to do? ────────────── */}
-      <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
+      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <SectionHeading
           eyebrow="Quick start"
           title="What are you trying to do?"
@@ -165,66 +167,84 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ─────────────────────────── Categories ────────────────────────── */}
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <SectionHeading
-          eyebrow="Explore"
-          title="Browse by category"
-          subtitle="Every category is a student problem, not a department."
-        />
-        <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {CATEGORIES.map((cat) => {
-            const Icon = cat.icon;
-            return (
-              <Link
-                key={cat.name}
-                href={`/browse?category=${encodeURIComponent(cat.name)}`}
-                title={cat.name}
-                className="group flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md hover:shadow-slate-200/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scarlet-500 focus-visible:ring-offset-2"
-              >
-                <div
-                  className={cn(
-                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105",
-                    cat.tile
-                  )}
-                  aria-hidden
-                >
-                  <Icon className="h-5 w-5" strokeWidth={1.75} />
-                </div>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-slate-900 transition-colors group-hover:text-scarlet-700">
-                    {cat.name}
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-400">
-                    {counts[cat.name] ?? 0} resources
-                  </p>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* ──────────────────────────── Featured ─────────────────────────── */}
+      {/* ─────────────────────────── Student Perks ─────────────────────── */}
       <section className="border-y border-slate-200 bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
           <SectionHeading
-            eyebrow="Curated"
-            title="Featured resources"
-            subtitle="The essentials every Rutgers student should bookmark."
-            href="/browse"
-            linkLabel="Browse all"
+            eyebrow="Student Perks"
+            title="Free & discounted for students"
+            subtitle="Software, subscriptions, campus benefits, and student-only deals you might already have access to."
+            href={`/browse?category=${encodeURIComponent("Student Perks")}`}
+            linkLabel="View all perks"
           />
           <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((resource) => (
+            {perks.map((resource) => (
               <ResourceCard key={resource.id} resource={resource} />
             ))}
           </div>
         </div>
       </section>
 
+      {/* ──────────────────────────── Featured ─────────────────────────── */}
+      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+        <SectionHeading
+          eyebrow="Curated"
+          title="Featured resources"
+          subtitle="The essentials every Rutgers student should bookmark."
+          href="/browse"
+          linkLabel="Browse all"
+        />
+        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {featured.map((resource) => (
+            <ResourceCard key={resource.id} resource={resource} />
+          ))}
+        </div>
+      </section>
+
+      {/* ─────────────────────────── Categories ────────────────────────── */}
+      <section className="border-y border-slate-200 bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+          <SectionHeading
+            eyebrow="Explore"
+            title="Browse by category"
+            subtitle="Every category is a student problem, not a department."
+          />
+          <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            {CATEGORIES.map((cat) => {
+              const Icon = cat.icon;
+              return (
+                <Link
+                  key={cat.name}
+                  href={`/browse?category=${encodeURIComponent(cat.name)}`}
+                  title={cat.name}
+                  className="group flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md hover:shadow-slate-200/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scarlet-500 focus-visible:ring-offset-2"
+                >
+                  <div
+                    className={cn(
+                      "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105",
+                      cat.tile
+                    )}
+                    aria-hidden
+                  >
+                    <Icon className="h-5 w-5" strokeWidth={1.75} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-slate-900 transition-colors group-hover:text-scarlet-700">
+                      {cat.name}
+                    </p>
+                    <p className="mt-0.5 text-xs text-slate-400">
+                      {counts[cat.name] ?? 0} resources
+                    </p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* ─────────────────────────── Recently added ────────────────────── */}
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <SectionHeading
           eyebrow="Fresh"
           title="Recently added"
@@ -256,11 +276,11 @@ export default function HomePage() {
                 Contribute
               </p>
               <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                Know a tool we&apos;re missing?
+                Know a tool or perk we&apos;re missing?
               </h2>
               <p className="mt-3 leading-relaxed text-slate-400">
-                Help the next Knight out. Submit an app, site, guide, or bot —
-                we review every submission before it goes live.
+                Help the next Knight out. Submit an app, site, guide, bot, or
+                student deal — we review every submission before it goes live.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
@@ -295,7 +315,7 @@ function HeroStat({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
   );
 }
 
-/** One cell of the trust strip below the hero. */
+/** One cell of the compact trust strip below the hero. */
 function TrustItem({
   icon: Icon,
   tone,
@@ -308,21 +328,19 @@ function TrustItem({
   caption: string;
 }) {
   return (
-    <div className="flex items-start gap-3">
+    <div className="flex items-start gap-2.5">
       <div
         className={cn(
-          "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
+          "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
           tone
         )}
         aria-hidden
       >
-        <Icon className="h-4.5 w-4.5" strokeWidth={1.75} />
+        <Icon className="h-4 w-4" strokeWidth={1.75} />
       </div>
       <div>
-        <p className="text-sm font-semibold text-slate-900">{title}</p>
-        <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
-          {caption}
-        </p>
+        <p className="text-[13px] font-semibold text-slate-900">{title}</p>
+        <p className="mt-0.5 text-xs leading-snug text-slate-500">{caption}</p>
       </div>
     </div>
   );

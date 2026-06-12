@@ -1,6 +1,7 @@
 import {
   AlertTriangle,
   BadgeCheck,
+  BadgePercent,
   BookOpen,
   Bot,
   Briefcase,
@@ -26,7 +27,10 @@ import {
 } from "lucide-react";
 import type {
   CategoryName,
+  PerkEligibility,
+  PerkType,
   Platform,
+  RedemptionMethod,
   ResourceType,
   SourceType,
   VerificationStatus,
@@ -116,6 +120,13 @@ export const CATEGORIES: CategoryMeta[] = [
     description: "NetID, email, WiFi, portals, and student software.",
     tile: "bg-slate-100 text-slate-600",
     dot: "bg-slate-500",
+  },
+  {
+    name: "Student Perks",
+    icon: BadgePercent,
+    description: "Free access, discounts, and benefits you already qualify for.",
+    tile: "bg-cyan-50 text-cyan-600",
+    dot: "bg-cyan-500",
   },
 ];
 
@@ -265,4 +276,33 @@ export const PLATFORMS: Platform[] = [
   "Discord",
   "PDF",
   "Other",
+];
+
+/* ─────────────────────────── Student Perk options ────────────────────────
+ * Option lists for the submit form and any perk UI. Kept here so the data
+ * model, form, and badges all agree on the exact strings.
+ */
+export const PERK_TYPES: PerkType[] = [
+  "Free Access",
+  "Student Discount",
+  "Included with Tuition",
+  "Campus Freebie",
+  "Software License",
+  "Limited-Time Deal",
+];
+
+export const PERK_ELIGIBILITIES: PerkEligibility[] = [
+  "Rutgers NetID",
+  ".edu email",
+  "Rutgers student ID",
+  "All college students",
+  "Rutgers students",
+];
+
+export const REDEMPTION_METHODS: RedemptionMethod[] = [
+  "Login with NetID",
+  "Verify student email",
+  "Show student ID",
+  "Use Rutgers portal",
+  "Visit provider site",
 ];
