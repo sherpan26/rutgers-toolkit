@@ -1,17 +1,18 @@
 import Link from "next/link";
-import { ArrowUpRight, BadgeCheck } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, BadgeCheck } from "lucide-react";
 import { getCategoryMeta } from "@/lib/categories";
 import type { Resource } from "@/lib/types";
 import { cn, getHostname } from "@/lib/utils";
-import { CategoryBadge, SourceBadge, TypeBadge } from "./Badge";
+import { CategoryBadge, SourceTrustBadge, TypeBadge } from "./Badge";
 
 /**
  * The primary unit of the UI — a fully clickable card linking to the
  * resource's detail page.
  *
- * Layout contract: identity + trust on top (icon tile, name, verified check,
- * hostname), description in the middle, taxonomy chips pinned to the bottom
- * so card footers align across a grid row.
+ * Layout contract: identity + trust on top (icon tile, name, verification
+ * glyph, hostname), description in the middle, then one calm metadata row
+ * pinned to the bottom: category chip, type chip, and a single combined
+ * source/trust chip ("Official Rutgers · Verified") instead of badge soup.
  */
 export function ResourceCard({ resource }: { resource: Resource }) {
   const meta = getCategoryMeta(resource.category);
@@ -36,10 +37,16 @@ export function ResourceCard({ resource }: { resource: Resource }) {
         <div className="min-w-0 flex-1">
           <h3 className="flex items-center gap-1.5 text-[15px] font-semibold text-slate-900 transition-colors group-hover:text-scarlet-700">
             <span className="truncate">{resource.name}</span>
-            {resource.verified && (
+            {resource.verificationStatus === "verified" && (
               <BadgeCheck
                 className="h-4 w-4 shrink-0 text-emerald-500"
                 aria-label="Verified link"
+              />
+            )}
+            {resource.verificationStatus === "deprecated" && (
+              <AlertTriangle
+                className="h-4 w-4 shrink-0 text-amber-500"
+                aria-label="Deprecated"
               />
             )}
           </h3>
@@ -60,9 +67,12 @@ export function ResourceCard({ resource }: { resource: Resource }) {
 
       <div className="mt-auto flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3.5">
         <CategoryBadge category={resource.category} />
-        <TypeBadge type={resource.type} />
+        <TypeBadge type={resource.resourceType} />
         <span className="ml-auto">
-          <SourceBadge official={resource.official} />
+          <SourceTrustBadge
+            sourceType={resource.sourceType}
+            verificationStatus={resource.verificationStatus}
+          />
         </span>
       </div>
     </Link>

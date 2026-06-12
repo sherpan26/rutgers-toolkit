@@ -10,8 +10,13 @@ survival guide_.
 ## ✨ Features
 
 - **Home** — hero search, popular categories, featured + recently-added resources.
-- **Browse** — instant client-side search with category / type / source (official ·
-  community · verified) filters, live result counts, and a friendly empty state.
+- **Browse** — instant client-side search with category / source / type / platform /
+  verification filters, URL-synced for shareable deep links, with live result counts
+  and a friendly empty state.
+- **Trust model** — categories describe the *student problem*; a separate
+  source/ownership axis (Official Rutgers · Rutgers-affiliated · Community-made ·
+  Third-party) plus verification status (Verified · Unverified · Deprecated)
+  tells students who maintains each resource and how fresh the link is.
 - **Resource detail** — full description, platforms, tags, verification + last-checked
   status, "Visit tool", a "Report broken link" action, and related alternatives.
 - **Submit** — a frontend-only suggestion form with validation and a success state.
@@ -48,8 +53,8 @@ src/
 │   └── not-found.tsx           # 404
 ├── components/                 # Navbar, Footer, Badge, ResourceCard,
 │                               #   SearchBar, BrowseClient, SubmitForm, …
-├── data/resources.ts           # 28 mock resources + typed query helpers
-└── lib/                        # types, category/type metadata, utils
+├── data/resources.ts           # 29 mock resources + typed query helpers
+└── lib/                        # types, category/source/type metadata, utils
 ```
 
 ## 🧭 Architecture notes

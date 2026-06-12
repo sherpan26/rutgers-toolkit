@@ -3,12 +3,18 @@ import {
   ArrowRight,
   BadgeCheck,
   Boxes,
-  CalendarCheck,
+  Briefcase,
+  Building2,
+  Bus,
+  ClipboardList,
   GraduationCap,
+  Home as HomeIcon,
   Landmark,
   LayoutGrid,
   Sparkles,
   Users,
+  UtensilsCrossed,
+  Wifi,
   type LucideIcon,
 } from "lucide-react";
 import { SearchBar } from "@/components/SearchBar";
@@ -22,10 +28,34 @@ import {
   getRecentlyAdded,
 } from "@/data/resources";
 
+/** Problem-based quick links — students think in tasks, not taxonomies. */
+const TASKS: { icon: LucideIcon; label: string; href: string }[] = [
+  { icon: Bus, label: "Track Rutgers buses", href: "/browse?q=bus" },
+  {
+    icon: ClipboardList,
+    label: "Plan next semester's classes",
+    href: `/browse?category=${encodeURIComponent("Registration & Courses")}`,
+  },
+  {
+    icon: UtensilsCrossed,
+    label: "Check dining options",
+    href: `/browse?category=${encodeURIComponent("Food & Dining")}`,
+  },
+  { icon: HomeIcon, label: "Find housing resources", href: "/browse?category=Housing" },
+  { icon: Briefcase, label: "Prep for the career fair", href: "/browse?category=Career" },
+  {
+    icon: Wifi,
+    label: "Fix NetID or WiFi",
+    href: `/browse?category=${encodeURIComponent("Tech & NetID")}`,
+  },
+];
+
 export default function HomePage() {
   const all = getAllResources();
   const total = all.length;
-  const verifiedCount = all.filter((r) => r.verified).length;
+  const verifiedCount = all.filter(
+    (r) => r.verificationStatus === "verified"
+  ).length;
   const featured = getFeaturedResources();
   const recent = getRecentlyAdded(6);
   const counts = getCategoryCounts();
@@ -40,7 +70,7 @@ export default function HomePage() {
           aria-hidden
         />
 
-        <div className="relative mx-auto max-w-3xl px-4 pb-12 pt-16 text-center sm:px-6 sm:pb-16 sm:pt-20">
+        <div className="relative mx-auto max-w-3xl px-4 pb-12 pt-16 text-center sm:px-6 sm:pb-14 sm:pt-20">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 shadow-sm">
             <Sparkles className="h-3.5 w-3.5 text-scarlet-600" aria-hidden />
             The unofficial Rutgers survival kit
@@ -67,50 +97,71 @@ export default function HomePage() {
             <HeroStat icon={BadgeCheck} label={`${verifiedCount} verified links`} />
             <HeroStat icon={GraduationCap} label="Built for Rutgers students" />
           </div>
-
-          {/* Quick searches */}
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-sm">
-            <span className="text-slate-400">Try:</span>
-            {["bus", "canvas", "housing", "career fair"].map((term) => (
-              <Link
-                key={term}
-                href={`/browse?q=${encodeURIComponent(term)}`}
-                className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 shadow-sm transition-colors hover:border-scarlet-200 hover:text-scarlet-700"
-              >
-                {term}
-              </Link>
-            ))}
-          </div>
         </div>
 
-        {/* Trust strip */}
+        {/* Trust strip — explains the source/ownership model in one glance */}
         <div className="relative border-t border-slate-100 bg-white/70 backdrop-blur-sm">
           <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 py-8 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
             <TrustItem
               icon={Landmark}
               tone="bg-scarlet-50 text-scarlet-600"
-              title="Official sources"
-              caption="Core Rutgers portals, clearly labeled as official."
+              title="Official Rutgers"
+              caption="Owned and run by the university — rutgers.edu services."
+            />
+            <TrustItem
+              icon={Building2}
+              tone="bg-blue-50 text-blue-600"
+              title="Rutgers-affiliated"
+              caption="Platforms Rutgers licenses and points students to, like Canvas."
             />
             <TrustItem
               icon={Users}
               tone="bg-violet-50 text-violet-600"
               title="Community-made"
-              caption="Student-built tools, reviewed before listing."
+              caption="Built by students, clubs, and alumni — reviewed before listing."
             />
             <TrustItem
               icon={BadgeCheck}
               tone="bg-emerald-50 text-emerald-600"
               title="Verified links"
-              caption="Checked by hand before they go live."
-            />
-            <TrustItem
-              icon={CalendarCheck}
-              tone="bg-sky-50 text-sky-600"
-              title="Freshness dates"
-              caption="Every resource shows when it was last checked."
+              caption="Checked by hand, with last-verified dates on every page."
             />
           </div>
+        </div>
+      </section>
+
+      {/* ─────────────────────── What are you trying to do? ────────────── */}
+      <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
+        <SectionHeading
+          eyebrow="Quick start"
+          title="What are you trying to do?"
+          subtitle="Start from the problem — we'll point you at the right tool."
+        />
+        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {TASKS.map((task) => {
+            const Icon = task.icon;
+            return (
+              <Link
+                key={task.label}
+                href={task.href}
+                className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md hover:shadow-slate-200/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scarlet-500 focus-visible:ring-offset-2"
+              >
+                <span
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600"
+                  aria-hidden
+                >
+                  <Icon className="h-4.5 w-4.5" strokeWidth={1.75} />
+                </span>
+                <span className="text-sm font-medium text-slate-800 transition-colors group-hover:text-scarlet-700">
+                  {task.label}
+                </span>
+                <ArrowRight
+                  className="ml-auto h-4 w-4 shrink-0 text-slate-300 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-scarlet-600"
+                  aria-hidden
+                />
+              </Link>
+            );
+          })}
         </div>
       </section>
 
@@ -119,7 +170,7 @@ export default function HomePage() {
         <SectionHeading
           eyebrow="Explore"
           title="Browse by category"
-          subtitle="Jump straight to what you need."
+          subtitle="Every category is a student problem, not a department."
         />
         <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {CATEGORIES.map((cat) => {

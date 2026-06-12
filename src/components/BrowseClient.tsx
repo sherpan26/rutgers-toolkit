@@ -4,22 +4,31 @@ import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, Search, X } from "lucide-react";
 import { ResourceCard } from "@/components/ResourceCard";
 import { EmptyState } from "@/components/EmptyState";
-import { CATEGORIES, TYPES } from "@/lib/categories";
+import {
+  CATEGORIES,
+  PLATFORMS,
+  SOURCES,
+  TYPES,
+  VERIFICATIONS,
+} from "@/lib/categories";
 import type {
   CategoryName,
+  Platform,
   Resource,
   ResourceType,
-  StatusFilter,
+  SourceType,
+  VerificationStatus,
 } from "@/lib/types";
 import { filterResources } from "@/data/resources";
-import { cn } from "@/lib/utils";
 
-const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "official", label: "Official" },
-  { value: "community", label: "Community" },
-  { value: "verified", label: "Verified" },
-];
+export interface BrowseInitialFilters {
+  query?: string;
+  category?: CategoryName | "all";
+  source?: SourceType | "all";
+  type?: ResourceType | "all";
+  platform?: Platform | "all";
+  verification?: VerificationStatus | "all";
+}
 
 /**
  * Client-side filtering UI for the Browse page. Receives the full dataset plus
@@ -27,33 +36,51 @@ const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
  * types/toggles — instant, no round-trips.
  *
  * Active filters are mirrored back into the query string (replaceState, no
- * navigation) so any filter state is shareable as a link.
+ * navigation) so any filter state is shareable as a link:
+ *   /browse?category=Transportation&source=Rutgers-affiliated&type=app&status=verified
  */
 export function BrowseClient({
   resources,
-  initialQuery = "",
-  initialCategory = "all",
-  initialType = "all",
-  initialStatus = "all",
+  initial,
 }: {
   resources: Resource[];
-  initialQuery?: string;
-  initialCategory?: CategoryName | "all";
-  initialType?: ResourceType | "all";
-  initialStatus?: StatusFilter;
+  initial: BrowseInitialFilters;
 }) {
-  const [query, setQuery] = useState(initialQuery);
-  const [category, setCategory] = useState<CategoryName | "all">(initialCategory);
-  const [type, setType] = useState<ResourceType | "all">(initialType);
-  const [status, setStatus] = useState<StatusFilter>(initialStatus);
+  const [query, setQuery] = useState(initial.query ?? "");
+  const [category, setCategory] = useState<CategoryName | "all">(
+    initial.category ?? "all"
+  );
+  const [source, setSource] = useState<SourceType | "all">(
+    initial.source ?? "all"
+  );
+  const [type, setType] = useState<ResourceType | "all">(initial.type ?? "all");
+  const [platform, setPlatform] = useState<Platform | "all">(
+    initial.platform ?? "all"
+  );
+  const [verification, setVerification] = useState<VerificationStatus | "all">(
+    initial.verification ?? "all"
+  );
 
   const results = useMemo(
-    () => filterResources(resources, { query, category, type, status }),
-    [resources, query, category, type, status]
+    () =>
+      filterResources(resources, {
+        query,
+        category,
+        source,
+        type,
+        platform,
+        verification,
+      }),
+    [resources, query, category, source, type, platform, verification]
   );
 
   const isFiltering =
-    query.trim() !== "" || category !== "all" || type !== "all" || status !== "all";
+    query.trim() !== "" ||
+    category !== "all" ||
+    source !== "all" ||
+    type !== "all" ||
+    platform !== "all" ||
+    verification !== "all";
 
   // Keep the URL shareable: reflect filters into the query string without
   // triggering a navigation or server round-trip.
@@ -61,21 +88,25 @@ export function BrowseClient({
     const params = new URLSearchParams();
     if (query.trim()) params.set("q", query.trim());
     if (category !== "all") params.set("category", category);
+    if (source !== "all") params.set("source", source);
     if (type !== "all") params.set("type", type);
-    if (status !== "all") params.set("status", status);
+    if (platform !== "all") params.set("platform", platform);
+    if (verification !== "all") params.set("status", verification);
     const qs = params.toString();
     window.history.replaceState(
       null,
       "",
       qs ? `?${qs}` : window.location.pathname
     );
-  }, [query, category, type, status]);
+  }, [query, category, source, type, platform, verification]);
 
   function resetFilters() {
     setQuery("");
     setCategory("all");
+    setSource("all");
     setType("all");
-    setStatus("all");
+    setPlatform("all");
+    setVerification("all");
   }
 
   return (
@@ -99,51 +130,56 @@ export function BrowseClient({
             />
           </div>
 
-          {/* Dropdowns + status segmented control */}
-          <div className="mt-3 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Select
-                label="Category"
-                value={category}
-                onChange={(v) => setCategory(v as CategoryName | "all")}
-                options={[
-                  { value: "all", label: "All categories" },
-                  ...CATEGORIES.map((c) => ({ value: c.name, label: c.name })),
-                ]}
-              />
-              <Select
-                label="Type"
-                value={type}
-                onChange={(v) => setType(v as ResourceType | "all")}
-                options={[
-                  { value: "all", label: "All types" },
-                  ...TYPES.map((t) => ({ value: t.type, label: t.label })),
-                ]}
-              />
-            </div>
-
-            <div
-              className="inline-flex w-full rounded-xl border border-slate-200 bg-slate-50 p-1 sm:w-auto"
-              role="group"
-              aria-label="Filter by source"
-            >
-              {STATUS_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => setStatus(opt.value)}
-                  aria-pressed={status === opt.value}
-                  className={cn(
-                    "flex-1 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors sm:flex-none",
-                    status === opt.value
-                      ? "bg-white text-scarlet-700 shadow-sm"
-                      : "text-slate-500 hover:text-slate-700"
-                  )}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+          {/* Facet selects */}
+          <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+            <FacetSelect
+              label="Category"
+              value={category}
+              onChange={(v) => setCategory(v as CategoryName | "all")}
+              options={[
+                { value: "all", label: "All categories" },
+                ...CATEGORIES.map((c) => ({ value: c.name, label: c.name })),
+              ]}
+            />
+            <FacetSelect
+              label="Source"
+              value={source}
+              onChange={(v) => setSource(v as SourceType | "all")}
+              options={[
+                { value: "all", label: "All sources" },
+                ...SOURCES.map((s) => ({ value: s.type, label: s.type })),
+              ]}
+            />
+            <FacetSelect
+              label="Type"
+              value={type}
+              onChange={(v) => setType(v as ResourceType | "all")}
+              options={[
+                { value: "all", label: "All types" },
+                ...TYPES.map((t) => ({ value: t.type, label: t.label })),
+              ]}
+            />
+            <FacetSelect
+              label="Platform"
+              value={platform}
+              onChange={(v) => setPlatform(v as Platform | "all")}
+              options={[
+                { value: "all", label: "All platforms" },
+                ...PLATFORMS.map((p) => ({ value: p, label: p })),
+              ]}
+            />
+            <FacetSelect
+              label="Verification"
+              value={verification}
+              onChange={(v) => setVerification(v as VerificationStatus | "all")}
+              options={[
+                { value: "all", label: "All statuses" },
+                ...VERIFICATIONS.map((v) => ({
+                  value: v.status,
+                  label: v.label,
+                })),
+              ]}
+            />
           </div>
         </div>
       </div>
@@ -157,13 +193,13 @@ export function BrowseClient({
         </p>
 
         {query.trim() && (
-          <FilterChip
-            label={`“${query.trim()}”`}
-            onRemove={() => setQuery("")}
-          />
+          <FilterChip label={`“${query.trim()}”`} onRemove={() => setQuery("")} />
         )}
         {category !== "all" && (
           <FilterChip label={category} onRemove={() => setCategory("all")} />
+        )}
+        {source !== "all" && (
+          <FilterChip label={source} onRemove={() => setSource("all")} />
         )}
         {type !== "all" && (
           <FilterChip
@@ -171,10 +207,16 @@ export function BrowseClient({
             onRemove={() => setType("all")}
           />
         )}
-        {status !== "all" && (
+        {platform !== "all" && (
+          <FilterChip label={platform} onRemove={() => setPlatform("all")} />
+        )}
+        {verification !== "all" && (
           <FilterChip
-            label={STATUS_OPTIONS.find((s) => s.value === status)?.label ?? status}
-            onRemove={() => setStatus("all")}
+            label={
+              VERIFICATIONS.find((v) => v.status === verification)?.label ??
+              verification
+            }
+            onRemove={() => setVerification("all")}
           />
         )}
 
@@ -228,8 +270,8 @@ function FilterChip({
   );
 }
 
-/** Styled native select with a chevron affordance. */
-function Select({
+/** Labeled native select with a chevron affordance. */
+function FacetSelect({
   label,
   value,
   onChange,
@@ -241,23 +283,27 @@ function Select({
   options: { value: string; label: string }[];
 }) {
   return (
-    <label className="relative block">
-      <span className="sr-only">{label}</span>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-3.5 pr-9 text-sm font-medium text-slate-700 transition-colors focus:border-scarlet-300 focus:bg-white focus:outline-none focus:ring-4 focus:ring-scarlet-600/10 sm:w-48"
-      >
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
-      <ChevronDown
-        className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-        aria-hidden
-      />
+    <label className="block min-w-0">
+      <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+        {label}
+      </span>
+      <span className="relative block">
+        <select
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2 pl-3 pr-8 text-sm font-medium text-slate-700 transition-colors focus:border-scarlet-300 focus:bg-white focus:outline-none focus:ring-4 focus:ring-scarlet-600/10"
+        >
+          {options.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown
+          className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+          aria-hidden
+        />
+      </span>
     </label>
   );
 }

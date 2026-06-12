@@ -67,7 +67,10 @@ export function Footer() {
             © {new Date().getFullYear()} Rutgers Toolkit. Built by students, for
             students.
           </p>
-          <p>Not officially affiliated with Rutgers University.</p>
+          <p>
+            Rutgers Toolkit is not officially affiliated with Rutgers University
+            unless stated.
+          </p>
         </div>
       </div>
     </footer>

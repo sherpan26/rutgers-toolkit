@@ -1,14 +1,24 @@
-import { BadgeCheck, Landmark, Users } from "lucide-react";
-import { getCategoryMeta, getTypeMeta } from "@/lib/categories";
-import type { CategoryName, ResourceType } from "@/lib/types";
+import {
+  getCategoryMeta,
+  getSourceMeta,
+  getTypeMeta,
+  getVerificationMeta,
+} from "@/lib/categories";
+import type {
+  CategoryName,
+  ResourceType,
+  SourceType,
+  VerificationStatus,
+} from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 /**
  * Badge system.
  *
  * Design rule: taxonomy chips (category, type) stay neutral so they read as
- * metadata; only *trust* chips (official / community / verified) get a tint.
- * This keeps cards information-dense without feeling noisy.
+ * metadata; tinted chips are reserved for *trust* (source + verification).
+ * Cards show one combined trust chip ("Official Rutgers · Verified") instead
+ * of several loud badges; the detail page can show them separately.
  */
 
 /** Base pill. Everything else here composes it. */
@@ -42,7 +52,7 @@ export function CategoryBadge({ category }: { category: CategoryName }) {
   );
 }
 
-/** Neutral type chip (App, Website, Guide, …) with its lucide icon. */
+/** Neutral type chip (Website, App, Guide, …) with its lucide icon. */
 export function TypeBadge({ type }: { type: ResourceType }) {
   const meta = getTypeMeta(type);
   const Icon = meta.icon;
@@ -54,27 +64,52 @@ export function TypeBadge({ type }: { type: ResourceType }) {
   );
 }
 
-/** Official (scarlet) vs. Community (violet) source badge — a trust signal. */
-export function SourceBadge({ official }: { official: boolean }) {
-  return official ? (
-    <Badge className="border-scarlet-200/70 bg-scarlet-50 text-scarlet-700">
-      <Landmark className="h-3 w-3" strokeWidth={2} aria-hidden />
-      Official
-    </Badge>
-  ) : (
-    <Badge className="border-violet-200 bg-violet-50 text-violet-700">
-      <Users className="h-3 w-3" strokeWidth={2} aria-hidden />
-      Community
+/** Standalone source/ownership chip (used on the detail page header). */
+export function SourceBadge({ sourceType }: { sourceType: SourceType }) {
+  const meta = getSourceMeta(sourceType);
+  const Icon = meta.icon;
+  return (
+    <Badge className={meta.chip}>
+      <Icon className="h-3 w-3" strokeWidth={2} aria-hidden />
+      {sourceType}
     </Badge>
   );
 }
 
-/** Verified checkmark badge (only rendered when verified). */
-export function VerifiedBadge() {
+/** Standalone verification chip (used on the detail page header). */
+export function VerificationBadge({ status }: { status: VerificationStatus }) {
+  const meta = getVerificationMeta(status);
+  const Icon = meta.icon;
   return (
-    <Badge className="border-emerald-200 bg-emerald-50 text-emerald-700">
-      <BadgeCheck className="h-3 w-3" strokeWidth={2} aria-hidden />
-      Verified
+    <Badge className={meta.chip}>
+      <Icon className="h-3 w-3" strokeWidth={2} aria-hidden />
+      {meta.label}
+    </Badge>
+  );
+}
+
+/**
+ * Combined trust chip for cards: "Official Rutgers · Verified".
+ * Tinted by source — except Deprecated, where the warning tint wins so the
+ * caution reads first.
+ */
+export function SourceTrustBadge({
+  sourceType,
+  verificationStatus,
+}: {
+  sourceType: SourceType;
+  verificationStatus: VerificationStatus;
+}) {
+  const source = getSourceMeta(sourceType);
+  const verification = getVerificationMeta(verificationStatus);
+  const Icon = source.icon;
+  const chip =
+    verificationStatus === "deprecated" ? verification.chip : source.chip;
+
+  return (
+    <Badge className={chip}>
+      <Icon className="h-3 w-3" strokeWidth={2} aria-hidden />
+      {sourceType} · {verification.label}
     </Badge>
   );
 }

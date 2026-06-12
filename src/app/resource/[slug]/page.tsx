@@ -1,16 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight, ExternalLink, Lightbulb, ShieldCheck } from "lucide-react";
+import {
+  AlertTriangle,
+  ChevronRight,
+  ExternalLink,
+  Lightbulb,
+  ShieldCheck,
+} from "lucide-react";
 import {
   CategoryBadge,
-  SourceBadge,
+  SourceTrustBadge,
   TypeBadge,
-  VerifiedBadge,
 } from "@/components/Badge";
 import { ResourceCard } from "@/components/ResourceCard";
 import { ReportBrokenLink } from "@/components/ReportBrokenLink";
-import { getCategoryMeta, getTypeMeta } from "@/lib/categories";
+import {
+  getCategoryMeta,
+  getSourceMeta,
+  getTypeMeta,
+  getVerificationMeta,
+} from "@/lib/categories";
 import { cn, formatDate, getHostname } from "@/lib/utils";
 import {
   getAllResources,
@@ -48,10 +58,19 @@ export default async function ResourceDetailPage({
   if (!resource) notFound();
 
   const categoryMeta = getCategoryMeta(resource.category);
-  const typeMeta = getTypeMeta(resource.type);
+  const typeMeta = getTypeMeta(resource.resourceType);
+  const sourceMeta = getSourceMeta(resource.sourceType);
+  const verificationMeta = getVerificationMeta(resource.verificationStatus);
   const alternatives = getAlternativesFor(resource);
   const CategoryIcon = categoryMeta.icon;
   const TypeIcon = typeMeta.icon;
+  const SourceIcon = sourceMeta.icon;
+  const VerificationIcon = verificationMeta.icon;
+
+  const isDeprecated = resource.verificationStatus === "deprecated";
+  const isNonRutgers =
+    resource.sourceType === "Community-made" ||
+    resource.sourceType === "Third-party";
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
@@ -98,9 +117,11 @@ export default async function ResourceDetailPage({
               </p>
               <div className="mt-4 flex flex-wrap gap-1.5">
                 <CategoryBadge category={resource.category} />
-                <TypeBadge type={resource.type} />
-                <SourceBadge official={resource.official} />
-                {resource.verified && <VerifiedBadge />}
+                <TypeBadge type={resource.resourceType} />
+                <SourceTrustBadge
+                  sourceType={resource.sourceType}
+                  verificationStatus={resource.verificationStatus}
+                />
               </div>
             </div>
           </div>
@@ -116,6 +137,21 @@ export default async function ResourceDetailPage({
           </a>
         </div>
       </div>
+
+      {/* Deprecated banner */}
+      {isDeprecated && (
+        <div className="mt-4 flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+          <AlertTriangle
+            className="h-5 w-5 shrink-0 text-amber-600"
+            aria-hidden
+          />
+          <p className="text-sm leading-relaxed text-amber-800">
+            <span className="font-semibold">This resource has been retired.</span>{" "}
+            {resource.trustNote ??
+              "It's kept here for reference only — check the alternatives below for the current replacement."}
+          </p>
+        </div>
+      )}
 
       {/* Body: content + sidebar */}
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -168,6 +204,82 @@ export default async function ResourceDetailPage({
 
         {/* Sidebar */}
         <aside className="space-y-6">
+          {/* Trust & ownership */}
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400">
+              Trust &amp; ownership
+            </h2>
+
+            <div className="mt-4 flex items-start gap-3">
+              <div
+                className={cn(
+                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
+                  sourceMeta.tile
+                )}
+                aria-hidden
+              >
+                <SourceIcon className="h-4.5 w-4.5" strokeWidth={1.75} />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-slate-900">
+                  {resource.sourceType}
+                </p>
+                <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+                  {sourceMeta.description}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-3.5 py-2.5">
+              <span className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700">
+                <VerificationIcon
+                  className={cn(
+                    "h-4 w-4",
+                    resource.verificationStatus === "verified" &&
+                      "text-emerald-500",
+                    resource.verificationStatus === "unverified" &&
+                      "text-slate-400",
+                    resource.verificationStatus === "deprecated" &&
+                      "text-amber-500"
+                  )}
+                  aria-hidden
+                />
+                {verificationMeta.label}
+              </span>
+              <span className="text-xs text-slate-400">
+                {resource.lastVerifiedAt
+                  ? `Checked ${formatDate(resource.lastVerifiedAt)}`
+                  : "Not yet checked"}
+              </span>
+            </div>
+
+            {resource.trustNote && !isDeprecated && (
+              <p className="mt-4 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 text-xs leading-relaxed text-slate-600">
+                {resource.trustNote}
+              </p>
+            )}
+
+            {isNonRutgers && (
+              <div className="mt-4 flex gap-2.5 rounded-xl border border-amber-100 bg-amber-50/70 p-3.5">
+                <AlertTriangle
+                  className="h-4 w-4 shrink-0 text-amber-500"
+                  aria-hidden
+                />
+                <p className="text-xs leading-relaxed text-amber-800">
+                  This resource is not maintained by Rutgers. Review permissions
+                  before logging in or installing anything.
+                </p>
+              </div>
+            )}
+
+            <p className="mt-4 flex gap-2 border-t border-slate-100 pt-4 text-xs leading-relaxed text-slate-400">
+              <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden />
+              Only enter your NetID on rutgers.edu or officially linked Rutgers
+              services.
+            </p>
+          </section>
+
+          {/* Details */}
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400">
               Details
@@ -182,14 +294,11 @@ export default async function ResourceDetailPage({
               <DetailRow label="Platforms">
                 {resource.platforms.join(", ")}
               </DetailRow>
-              <DetailRow label="Source">
-                {resource.official ? "Official (Rutgers)" : "Community"}
-              </DetailRow>
-              <DetailRow label="Verified">
-                {resource.verified ? "Yes" : "Not yet"}
-              </DetailRow>
-              {resource.creator && (
-                <DetailRow label="Maintained by">{resource.creator}</DetailRow>
+              <DetailRow label="Campus">{resource.campus}</DetailRow>
+              {resource.creatorName && (
+                <DetailRow label="Maintained by">
+                  {resource.creatorName}
+                </DetailRow>
               )}
               <DetailRow label="Link">
                 <a
@@ -201,18 +310,10 @@ export default async function ResourceDetailPage({
                   {getHostname(resource.url)}
                 </a>
               </DetailRow>
-              <DetailRow label="Last checked">
-                {formatDate(resource.lastChecked)}
-              </DetailRow>
             </dl>
 
-            <div className="mt-5 space-y-4 border-t border-slate-100 pt-4">
+            <div className="mt-5 border-t border-slate-100 pt-4">
               <ReportBrokenLink resourceName={resource.name} />
-              <p className="flex gap-2 text-xs leading-relaxed text-slate-400">
-                <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden />
-                Heading off-site? Only enter your NetID on official rutgers.edu
-                pages.
-              </p>
             </div>
           </section>
         </aside>

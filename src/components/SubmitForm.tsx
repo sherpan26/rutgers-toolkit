@@ -3,27 +3,20 @@
 import Link from "next/link";
 import { useState } from "react";
 import { CheckCircle2, ChevronDown } from "lucide-react";
-import { CATEGORIES, TYPES } from "@/lib/categories";
+import { CATEGORIES, PLATFORMS, SOURCES, TYPES } from "@/lib/categories";
 import type { Platform } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-const PLATFORMS: Platform[] = [
-  "Web",
-  "iOS",
-  "Android",
-  "Chrome",
-  "Discord",
-  "Cross-platform",
-];
 
 const EMPTY_FORM = {
   name: "",
   url: "",
   category: "",
-  type: "",
+  sourceType: "",
+  resourceType: "",
   description: "",
-  creator: "",
+  creatorName: "",
   whyUseful: "",
+  trustNote: "",
   email: "",
 };
 
@@ -77,8 +70,8 @@ export function SubmitForm() {
         </h2>
         <p className="mx-auto mt-2 max-w-md leading-relaxed text-slate-600">
           <span className="font-semibold">{submittedName}</span> has been sent to
-          our review queue. Once it&apos;s checked, it&apos;ll show up in the
-          toolkit.
+          our review queue. Once it&apos;s checked and classified, it&apos;ll
+          show up in the toolkit.
         </p>
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <button
@@ -110,7 +103,7 @@ export function SubmitForm() {
         <FormSection
           step="01"
           title="The resource"
-          caption="What is it, and where does it live?"
+          caption="What is it, where does it live, and who maintains it?"
         >
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <Field label="Resource name" required className="sm:col-span-2">
@@ -140,7 +133,7 @@ export function SubmitForm() {
               />
             </Field>
 
-            <Field label="Category" required>
+            <Field label="Category" required hint="The problem it solves">
               <SelectWrap>
                 <select
                   required
@@ -164,16 +157,16 @@ export function SubmitForm() {
               </SelectWrap>
             </Field>
 
-            <Field label="Type" required>
+            <Field label="Resource type" required>
               <SelectWrap>
                 <select
                   required
-                  value={form.type}
-                  onChange={(e) => update("type", e.target.value)}
+                  value={form.resourceType}
+                  onChange={(e) => update("resourceType", e.target.value)}
                   className={cn(
                     inputClass,
                     "appearance-none pr-9",
-                    !form.type && "text-slate-400"
+                    !form.resourceType && "text-slate-400"
                   )}
                 >
                   <option value="" disabled>
@@ -186,6 +179,34 @@ export function SubmitForm() {
                   ))}
                 </select>
               </SelectWrap>
+            </Field>
+
+            <Field label="Source type" required className="sm:col-span-2">
+              <SelectWrap>
+                <select
+                  required
+                  value={form.sourceType}
+                  onChange={(e) => update("sourceType", e.target.value)}
+                  className={cn(
+                    inputClass,
+                    "appearance-none pr-9",
+                    !form.sourceType && "text-slate-400"
+                  )}
+                >
+                  <option value="" disabled>
+                    Who maintains it?
+                  </option>
+                  {SOURCES.map((s) => (
+                    <option key={s.type} value={s.type} className="text-slate-900">
+                      {s.type} — {s.description}
+                    </option>
+                  ))}
+                </select>
+              </SelectWrap>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                Source type helps students understand who maintains the
+                resource.
+              </p>
             </Field>
 
             <Field
@@ -253,14 +274,14 @@ export function SubmitForm() {
         <FormSection
           step="03"
           title="Attribution & contact"
-          caption="Both optional — but they help us verify faster."
+          caption="All optional — but they help us verify and classify faster."
         >
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <Field label="Creator / maintainer">
+            <Field label="Creator or organization">
               <input
                 type="text"
-                value={form.creator}
-                onChange={(e) => update("creator", e.target.value)}
+                value={form.creatorName}
+                onChange={(e) => update("creatorName", e.target.value)}
                 placeholder="e.g. Rutgers OIT, a student club…"
                 className={inputClass}
               />
@@ -273,6 +294,20 @@ export function SubmitForm() {
                 onChange={(e) => update("email", e.target.value)}
                 placeholder="netid@rutgers.edu"
                 className={inputClass}
+              />
+            </Field>
+
+            <Field
+              label="Affiliation or trust note"
+              hint="How does it relate to Rutgers?"
+              className="sm:col-span-2"
+            >
+              <textarea
+                rows={2}
+                value={form.trustNote}
+                onChange={(e) => update("trustNote", e.target.value)}
+                placeholder="e.g. Licensed by Rutgers OIT; built by RU students; independent of the university…"
+                className={cn(inputClass, "resize-y")}
               />
             </Field>
           </div>

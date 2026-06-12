@@ -1,23 +1,44 @@
 import type { Metadata } from "next";
-import { BrowseClient } from "@/components/BrowseClient";
-import { CATEGORIES, TYPES } from "@/lib/categories";
-import type { CategoryName, ResourceType, StatusFilter } from "@/lib/types";
+import {
+  BrowseClient,
+  type BrowseInitialFilters,
+} from "@/components/BrowseClient";
+import { CATEGORIES, PLATFORMS, SOURCES, TYPES } from "@/lib/categories";
+import type {
+  CategoryName,
+  Platform,
+  ResourceType,
+  SourceType,
+  VerificationStatus,
+} from "@/lib/types";
 import { getAllResources } from "@/data/resources";
 
 export const metadata: Metadata = {
   title: "Browse resources",
   description:
-    "Search and filter every Rutgers app, website, guide, bot, and official link by category, type, and source.",
+    "Search and filter every Rutgers app, website, guide, bot, and portal by category, source, type, platform, and verification status.",
 };
 
-const VALID_CATEGORIES = new Set<string>(CATEGORIES.map((c) => c.name));
-const VALID_TYPES = new Set<string>(TYPES.map((t) => t.type));
-const VALID_STATUSES = new Set<string>(["official", "community", "verified"]);
+/** Case-insensitive lookup so deep links like ?type=App still resolve. */
+function match<T extends string>(
+  value: string | undefined,
+  valid: readonly T[]
+): T | "all" {
+  if (!value) return "all";
+  const hit = valid.find((v) => v.toLowerCase() === value.toLowerCase());
+  return hit ?? "all";
+}
+
+const CATEGORY_NAMES = CATEGORIES.map((c) => c.name);
+const SOURCE_NAMES = SOURCES.map((s) => s.type);
+const TYPE_NAMES = TYPES.map((t) => t.type);
+const STATUS_NAMES: VerificationStatus[] = ["verified", "unverified", "deprecated"];
 
 /**
  * Server component. In Next 16 `searchParams` is async — we await it, sanitize
- * the incoming filter values, then hand them to the client filtering island as
- * its initial state. Deep links like /browse?category=Food&status=verified
+ * the incoming filter values (case-insensitively), then hand them to the
+ * client filtering island as its initial state. Deep links like
+ * /browse?category=Transportation&source=Rutgers-affiliated&type=App&status=verified
  * work out of the box; the island keeps the URL in sync from there.
  */
 export default async function BrowsePage({
@@ -26,21 +47,22 @@ export default async function BrowsePage({
   searchParams: Promise<{
     q?: string;
     category?: string;
+    source?: string;
     type?: string;
+    platform?: string;
     status?: string;
   }>;
 }) {
-  const { q, category, type, status } = await searchParams;
+  const { q, category, source, type, platform, status } = await searchParams;
 
-  const initialQuery = typeof q === "string" ? q : "";
-  const initialCategory: CategoryName | "all" =
-    category && VALID_CATEGORIES.has(category)
-      ? (category as CategoryName)
-      : "all";
-  const initialType: ResourceType | "all" =
-    type && VALID_TYPES.has(type) ? (type as ResourceType) : "all";
-  const initialStatus: StatusFilter =
-    status && VALID_STATUSES.has(status) ? (status as StatusFilter) : "all";
+  const initial: BrowseInitialFilters = {
+    query: typeof q === "string" ? q : "",
+    category: match<CategoryName>(category, CATEGORY_NAMES),
+    source: match<SourceType>(source, SOURCE_NAMES),
+    type: match<ResourceType>(type, TYPE_NAMES),
+    platform: match<Platform>(platform, PLATFORMS),
+    verification: match<VerificationStatus>(status, STATUS_NAMES),
+  };
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -52,17 +74,11 @@ export default async function BrowsePage({
           Browse resources
         </h1>
         <p className="mt-1.5 text-slate-500">
-          Filter by category, type, and source to find exactly what you need.
+          Filter by what you need, who maintains it, and how it&apos;s verified.
         </p>
       </header>
 
-      <BrowseClient
-        resources={getAllResources()}
-        initialQuery={initialQuery}
-        initialCategory={initialCategory}
-        initialType={initialType}
-        initialStatus={initialStatus}
-      />
+      <BrowseClient resources={getAllResources()} initial={initial} />
     </div>
   );
 }
